@@ -65,7 +65,7 @@ function turnItem(t, lane) {
   }
   if (!patches && !t.snap) ev.push('<span class="warn">nothing changed</span>');
 
-  const meta = `${((t.ms || 0) / 1000).toFixed(1)}s · ${(t.usage?.input || 0).toLocaleString()} in · ${(t.usage?.cached || 0).toLocaleString()} cached · ${money(t.usage?.cost)} · ${ev.join(' · ')}`;
+  const meta = `${((t.ms || 0) / 1000).toFixed(1)}s, ${(t.usage?.input || 0).toLocaleString()} in, ${(t.usage?.cached || 0).toLocaleString()} cached, ${money(t.usage?.cost)}, ${ev.join(', ')}`;
 
   const flags = [];
   if (lane === 'baseline' && t.compaction) {
@@ -123,7 +123,7 @@ function renderMatrix(r) {
 function renderReceipts(r) {
   const lines = [];
   for (const [lane, data] of Object.entries(r.lanes || {})) {
-    lines.push(`${lane.toUpperCase()}  ${data.usage?.calls ?? 0} calls · ${(data.usage?.input || 0).toLocaleString()} in · ${(data.usage?.cached || 0).toLocaleString()} cached · ${money(data.usage?.cost)}`);
+    lines.push(`${lane.toUpperCase()}  ${data.usage?.calls ?? 0} calls, ${(data.usage?.input || 0).toLocaleString()} in, ${(data.usage?.cached || 0).toLocaleString()} cached, ${money(data.usage?.cost)}`);
     for (const t of data.turns || []) {
       lines.push(`  ${String(t.turn).padStart(2, '0')}  ${String(t.role).padEnd(30)} ${t.responseId}`);
       if (t.compaction?.responseId) lines.push(`      compaction ${t.compaction.responseId}`);
