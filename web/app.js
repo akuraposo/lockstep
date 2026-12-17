@@ -142,6 +142,36 @@ function render(r) {
   renderReceipts(r);
 }
 
+
+function renderBundle(bundle) {
+  const NL = String.fromCharCode(10);
+  for (const lane of ['lockstep', 'baseline']) {
+    const host = $(`#bundle-${lane}`);
+    const count = $(`#bundle-count-${lane}`);
+    const data = bundle && bundle.lanes ? bundle.lanes[lane] : null;
+    if (!data) { host.innerHTML = ''; if (count) count.textContent = ''; continue; }
+    if (count) count.textContent = `${data.filesChanged} files, +${data.added} -${data.removed}`;
+    host.innerHTML = data.files.map((f, i) => {
+      const lines = f.diff.split(NL).map((line) => {
+        const sign = line.charAt(0);
+        const cls = sign === '+' ? 'add' : sign === '-' ? 'del' : 'ctx';
+        return `<span class="${cls}">${escapeHtml(line)}</span>`;
+      }).join(NL);
+      return `<details class="file"${i === 0 ? ' open' : ''}>
+        <summary><span>${escapeHtml(f.path)}</span><span class="counts"><span class="add">+${f.added}</span> <span class="del">-${f.removed}</span></span></summary>
+        <pre>${lines}</pre>
+      </details>`;
+    }).join('');
+  }
+}
+
+async function loadBundle() {
+  try {
+    const res = await fetch('/api/bundle');
+    if (res.ok) renderBundle(await res.json());
+  } catch { /* the bundle is optional */ }
+}
+
 async function loadReplay() {
   setStatus('reading the last verified run');
   try {
@@ -218,4 +248,5 @@ $('#btn-replay').addEventListener('click', loadReplay);
   const health = await fetch('/api/health').then((r) => r.json()).catch(() => null);
   if (health && !health.hasKey) setStatus('SUBQ_API_KEY is missing from the server environment');
   await loadReplay().catch(() => {});
+  await loadBundle();
 })();

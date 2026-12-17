@@ -61,6 +61,16 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
+  if (url.pathname === '/api/bundle') {
+    const bundlePath = path.join(ROOT, 'artifacts', 'release-bundle.json');
+    if (!fs.existsSync(bundlePath)) return sendJSON(res, 404, { error: 'no bundle on disk — run node scripts/bundle.mjs' });
+    try {
+      return sendJSON(res, 200, JSON.parse(fs.readFileSync(bundlePath, 'utf8')));
+    } catch (err) {
+      return sendJSON(res, 500, { error: `bundle unreadable: ${err.message}` });
+    }
+  }
+
   if (url.pathname === '/api/run') {
     const lane = (url.searchParams.get('lane') || 'both').toLowerCase();
     if (!['both', 'lockstep', 'baseline'].includes(lane)) {
