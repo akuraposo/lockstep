@@ -1,0 +1,40 @@
+{
+  "generatedAt": "2026-12-17T12:13:39.314Z",
+  "runs": [
+    {
+      "run": "2026-12-17T11-05-25-614Z",
+      "lockstep": {
+        "passed": 10,
+        "total": 11,
+        "compactions": 0,
+        "cost": 0.10296452000000002,
+        "seconds": 301
+      },
+      "baseline": {
+        "passed": 8,
+        "total": 11,
+        "compactions": 7,
+        "cost": 0.01875556,
+        "seconds": 477
+      }
+    }
+  ],
+  "summary": {
+    "lockstep": {
+      "runs": 1,
+      "checks": "10..10",
+      "meanChecks": 10,
+      "compactions": "0..0",
+      "meanCostUsd": 0.103,
+      "meanSeconds": 301
+    },
+    "baseline": {
+      "runs": 1,
+      "checks": "8..8",
+      "meanChecks": 8,
+      "compactions": "7..7",
+      "meanCostUsd": 0.0188,
+      "meanSeconds": 477
+    }
+  }
+}
