@@ -291,10 +291,11 @@ h1 {
 .bundle h2 { margin: 0; font-size: 15px; font-weight: 600; }
 .bundle-note { margin: 6px 0 24px; font-size: 14px; color: var(--ink-faint); }
 .bundle-grid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 40px; }
+.bundle-lane { min-width: 0; }
 .bundle-lane h3 { margin: 0 0 14px; font-size: 15px; font-weight: 500; border-bottom: 1px solid var(--ink); padding-bottom: 10px; }
 .bundle-count { font-family: var(--mono); font-size: 11.5px; color: var(--ink-faint); margin-left: 8px; }
 
-.file { border-bottom: 1px solid var(--rule-soft); }
+.file { border-bottom: 1px solid var(--rule-soft); min-width: 0; }
 .file summary {
   cursor: pointer;
   padding: 9px 0;
@@ -321,12 +322,13 @@ h1 {
   line-height: 1.72;
   overflow-x: auto;
   white-space: pre;
+  max-width: 100%;
 }
 .file .add { color: var(--stamp-green); }
 .file .del { color: var(--stamp-red); }
 .file .ctx { color: var(--ink-soft); }
 
-@media (max-width: 1000px) { .bundle-grid { grid-template-columns: 1fr; gap: 28px; } }
+@media (max-width: 1000px) { .bundle-grid { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
 
 /* ── receipts ───────────────────────────────────────────── */
 
