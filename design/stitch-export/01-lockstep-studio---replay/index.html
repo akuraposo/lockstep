@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Ablation Studio — LOCKSTEP/</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-secondary-fixed-variant": "#891933",
+            "primary-container": "#3ddc97",
+            "panel-2": "#0d1017",
+            "on-secondary-fixed": "#400010",
+            "inverse-primary": "#006c45",
+            "on-error-container": "#ffdad6",
+            "on-background": "#dce5dc",
+            "error": "#ffb4ab",
+            "background": "#0e1510",
+            "surface": "#0e1510",
+            "surface-container-highest": "#2f3731",
+            "on-secondary-container": "#ff97a3",
+            "on-primary-container": "#005c3a",
+            "on-primary-fixed-variant": "#005233",
+            "secondary": "#ffb2b9",
+            "secondary-container": "#891933",
+            "bg": "#05060a",
+            "on-tertiary-container": "#784300",
+            "tertiary-fixed": "#ffdcbf",
+            "inverse-surface": "#dce5dc",
+            "on-surface": "#dce5dc",
+            "primary-fixed": "#65fdb5",
+            "surface-tint": "#42e09a",
+            "surface-container-lowest": "#09100b",
+            "dim": "#8b93a6",
+            "on-surface-variant": "#bbcabe",
+            "tertiary": "#ffd8b6",
+            "crimson": "#fb7185",
+            "panel": "#0a0c11",
+            "on-primary-fixed": "#002112",
+            "surface-container": "#1a211c",
+            "surface-bright": "#333b35",
+            "on-tertiary-fixed": "#2d1600",
+            "secondary-fixed-dim": "#ffb2b9",
+            "inverse-on-surface": "#2a322d",
+            "outline-variant": "#3c4a41",
+            "tertiary-container": "#ffb368",
+            "surface-container-high": "#242c27",
+            "fg": "#e9edf5",
+            "tertiary-fixed-dim": "#ffb873",
+            "secondary-fixed": "#ffdadc",
+            "line": "rgba(255,255,255,.075)",
+            "on-secondary": "#67001f",
+            "cyan": "#6fe3f2",
+            "primary": "#61f9b1",
+            "amber": "#f5c86b",
+            "line-strong": "rgba(255,255,255,.14)",
+            "emerald": "#3ddc97",
+            "surface-dim": "#0e1510",
+            "on-primary": "#003822",
+            "on-tertiary-fixed-variant": "#6a3b00",
+            "on-tertiary": "#4a2800",
+            "surface-variant": "#2f3731",
+            "surface-container-low": "#161d18",
+            "outline": "#859489",
+            "dimmer": "#5c6478",
+            "on-error": "#690005",
+            "primary-fixed-dim": "#42e09a",
+            "error-container": "#93000a"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-sm": "8px",
+            "margin": "32px",
+            "space-md": "16px",
+            "space-xl": "56px",
+            "space-xs": "4px",
+            "gutter": "20px",
+            "space-lg": "24px"
+          },
+          "fontFamily": {
+            "label": ["JetBrains Mono", "monospace"],
+            "body": ["Plus Jakarta Sans", "sans-serif"],
+            "lede": ["Plus Jakarta Sans", "sans-serif"],
+            "section-h2": ["Plus Jakarta Sans", "sans-serif"],
+            "display-h1": ["Plus Jakarta Sans", "sans-serif"],
+            "telemetry": ["JetBrains Mono", "monospace"]
+          },
+          "fontSize": {
+            "label": [
+              "10.5px",
+              {
+                "lineHeight": "1.2",
+                "letterSpacing": "0.2em",
+                "fontWeight": "400"
+              }
+            ],
+            "body": [
+              "15px",
+              {
+                "lineHeight": "1.5",
+                "letterSpacing": "-0.01em",
+                "fontWeight": "400"
+              }
+            ],
+            "lede": [
+              "17px",
+              {
+                "lineHeight": "1.5",
+                "letterSpacing": "-0.01em",
+                "fontWeight": "400"
+              }
+            ],
+            "section-h2": [
+              "19px",
+              {
+                "lineHeight": "1.4",
+                "letterSpacing": "-0.02em",
+                "fontWeight": "500"
+              }
+            ],
+            "display-h1": [
+              "clamp(52px, 8vw, 104px)",
+              {
+                "lineHeight": "1.1",
+                "letterSpacing": "-0.045em",
+                "fontWeight": "500"
+              }
+            ],
+            "telemetry": [
+              "26px",
+              {
+                "lineHeight": "1.2",
+                "letterSpacing": "-0.04em",
+                "fontWeight": "400"
+              }
+            ]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .film-grain {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0);
+      background-size: 3px 3px;
+    }
+    .glass-highlight {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+    .lane-card {
+      transition: transform 180ms ease-out;
+    }
+    .lane-card:hover {
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body class="bg-bg text-fg font-body antialiased selection:bg-emerald/20 selection:text-primary min-h-screen relative overflow-x-hidden">
+<!-- Ambient Mesh Gradients & Film Grain -->
+<div class="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+<div class="absolute -top-48 -left-48 w-[760px] h-[760px] rounded-full bg-emerald/[0.06] blur-[140px]"></div>
+<div class="absolute -top-40 -right-40 w-[720px] h-[720px] rounded-full bg-cyan/[0.05] blur-[140px]"></div>
+<div class="film-grain absolute inset-0 opacity-60"></div>
+</div>
+<!-- TopNavBar -->
+<header class="sticky top-0 z-50 w-full bg-bg/80 dark:bg-bg/80 backdrop-blur-md">
+<nav class="flex justify-between items-center w-full max-w-[1240px] mx-auto px-space-lg py-space-md">
+<a class="font-section-h2 text-section-h2 text-fg dark:text-fg tracking-tight" href="#">Ablation Studio</a>
+<div class="hidden md:flex items-center gap-space-lg">
+<a class="font-label text-label text-dim dark:text-dim hover:text-fg dark:hover:text-fg transition-colors duration-150" href="#telemetry">Telemetry</a>
+<a class="font-label text-label text-primary dark:text-primary border-b-2 border-primary dark:border-primary pb-1 hover:text-fg dark:hover:text-fg transition-colors duration-150" href="#arena">Arena</a>
+<a class="font-label text-label text-dim dark:text-dim hover:text-fg dark:hover:text-fg transition-colors duration-150" href="#methods">Methods</a>
+<a class="font-label text-label text-dim dark:text-dim hover:text-fg dark:hover:text-fg transition-colors duration-150" href="#invariants">Invariants</a>
+<a class="font-label text-label text-dim dark:text-dim hover:text-fg dark:hover:text-fg transition-colors duration-150" href="#receipts">Receipts</a>
+</div>
+<button class="font-label text-label text-primary dark:text-primary border border-line-strong rounded-full px-space-md py-space-sm hover:border-primary/50 active:scale-95 transition-all duration-150" id="nav-run-btn" type="button">
+        Run Harness
+      </button>
+</nav>
+</header>
+<!-- Main Canvas -->
+<main class="relative z-10 w-full max-w-[1240px] mx-auto px-space-lg pt-space-xl pb-space-xl flex flex-col gap-space-xl">
+<!-- 1-4: Hero & Action Row -->
+<section class="flex flex-col items-start gap-space-lg">
+<!-- 1. Eyebrow pill -->
+<div class="inline-flex items-center gap-space-sm px-3.5 py-1.5 rounded-full border border-line bg-panel/60 glass-highlight">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald animate-pulse"></span>
+<span class="font-label text-[10px] tracking-[0.2em] uppercase text-dim">SubQ Savant 1.4 / 4M window / Snap 1.3 gate</span>
+</div>
+<!-- 2. Display heading -->
+<h1 class="font-display-h1 text-display-h1 text-fg select-none">
+        LOCKSTEP<span class="text-emerald font-light">/</span>
+</h1>
+<!-- 3. One line of 17px grey copy -->
+<p class="font-lede text-lede text-dim max-w-[660px]">
+        Six-turn release-ablation harness comparing 128K RAG compaction against zero-compaction 4M context with deterministic Snap 1.3 invariant gating.
+      </p>
+<!-- 4. Action row -->
+<div class="flex flex-wrap items-center gap-space-md pt-space-xs">
+<button class="group inline-flex items-center gap-3 pl-5 pr-2 py-2 rounded-full border border-emerald/40 bg-gradient-to-r from-emerald/20 via-emerald/10 to-transparent text-fg font-body text-[14px] font-medium hover:border-emerald/70 active:scale-95 transition-all duration-150 glass-highlight" id="run-live-btn" type="button">
+<span>Run the ablation live</span>
+<span class="w-[30px] h-[30px] rounded-full border border-emerald/40 bg-emerald/15 flex items-center justify-center font-label text-[13px] text-emerald group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-150">↗</span>
+</button>
+<button class="inline-flex items-center px-5 py-3 rounded-full border border-line-strong bg-transparent text-dim hover:text-fg hover:border-fg/30 font-label text-[11px] tracking-[0.12em] active:scale-95 transition-all duration-150" id="load-replay-btn" type="button">
+          Load verified replay
+        </button>
+<span class="font-label text-[10px] tracking-[0.2em] uppercase text-dimmer pl-space-sm" id="harness-status">
+          STATUS: VERIFIED REPLAY READY
+        </span>
+</div>
+</section>
+<!-- 5. Telemetry strip -->
+<section class="w-full" id="telemetry">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-[1px] bg-line border border-line rounded-[22px] overflow-hidden glass-highlight">
+<div class="bg-panel p-space-lg flex flex-col gap-space-sm">
+<span class="font-label text-[10px] tracking-[0.2em] uppercase text-dim">Context Footprint</span>
+<span class="font-telemetry text-[24px] leading-tight tracking-[-0.04em] tabular-nums text-fg">1.22M / 4.00M</span>
+<span class="font-label text-[11px] tracking-normal text-dimmer">peak active window</span>
+</div>
+<div class="bg-panel p-space-lg flex flex-col gap-space-sm">
+<span class="font-label text-[10px] tracking-[0.2em] uppercase text-dim">Compaction Events</span>
+<span class="font-telemetry text-[24px] leading-tight tracking-[-0.04em] tabular-nums text-fg">0 vs 6</span>
+<span class="font-label text-[11px] tracking-normal text-dimmer">lockstep vs baseline</span>
+</div>
+<div class="bg-panel p-space-lg flex flex-col gap-space-sm">
+<span class="font-label text-[10px] tracking-[0.2em] uppercase text-dim">KV Cache Hit Rate</span>
+<span class="font-telemetry text-[24px] leading-tight tracking-[-0.04em] tabular-nums text-fg">99.4%</span>
+<span class="font-label text-[11px] tracking-normal text-dimmer">prefix stability</span>
+</div>
+<div class="bg-panel p-space-lg flex flex-col gap-space-sm">
+<span class="font-label text-[10px] tracking-[0.2em] uppercase text-dim">Total Run Cost</span>
+<span class="font-telemetry text-[24px] leading-tight tracking-[-0.04em] tabular-nums text-fg">$0.34</span>
+<span class="font-label text-[11px] tracking-normal text-dimmer">6-turn release gate</span>
+</div>
+<div class="bg-panel p-space-lg flex flex-col gap-space-sm">
+<span class="font-label text-[10px] tracking-[0.2em] uppercase text-dim">Invariants Passed</span>
+<span class="font-telemetry text-[24px] leading-tight tracking-[-0.04em] tabular-nums text-fg">10 vs 9</span>
+<span class="font-label text-[11px] tracking-normal text-dimmer">snap 1.3 matrix</span>
+</div>
+</div>
+</section>
+<!-- 6. Two-lane arena -->
+<section class="grid grid-cols-1 lg:grid-cols-2 gap-gutter" id="arena">
+<!-- Left Card: Baseline -->
+<div class="lane-card p-[3px] rounded-[26px] border border-line bg-fg/[0.02]">
+<div class="bg-panel rounded-[23px] border border-line p-space-lg glass-highlight h-full flex flex-col gap-space-lg">
+<div class="flex items-start justify-between gap-space-md pb-space-md border-b border-line">
+<div class="flex flex-col gap-space-xs">
+<span class="font-label text-[10px] tracking-[0.2em] uppercase text-dimmer">Baseline Lane</span>
+<span class="font-label text-[12px] tracking-[0.04em] text-crimson">128K + top-k RAG + /compact</span>
+</div>
+<div class="flex flex-col items-end">
+<span class="font-telemetry text-[28px] leading-none tracking-[-0.04em] tabular-nums text-crimson">9/10</span>
+<span class="font-label text-[9.5px] tracking-[0.2em] uppercase text-dimmer mt-1">Invariants</span>
+</div>
+</div>
+<div class="flex flex-col divide-y divide-line">
+<div class="py-3 flex items-center justify-between gap-space-md">
+<div class="flex items-baseline gap-space-md">
+<span class="font-telemetry text-[26px] leading-none tabular-nums text-dimmer">01</span>
+<div class="flex flex-col gap-1">
+<span class="font-body text-[13.5px] font-medium text-fg">Ingest release diff &amp; symbol graph</span>
+<span class="font-label text-[11px] tracking-normal tabular-nums text-dim">14.2s · 118k tok · 92k cached · $0.06 · 4 patches</span>
+</div>
+</div>
+<span class="font-label text-[10px] tracking-[0.1em] px-2.5 py-1 rounded-full border border-crimson/30 bg-crimson/10 text-crimson shrink-0">/compact</span>
+</div>
+<div class="py-3 flex items-center justify-between gap-space-md">
+<div class="flex items-baseline gap-space-md">
+<span class="font-telemetry text-[26px] leading-none tabular-nums text-dimmer">02</span>
+<div class="flex flex-col gap-1">
+<span class="font-body text-[13.5px] font-medium text-fg">Trace cross-module ABI boundaries</span>
+<span class="font-label text-[11px] tracking-normal tabular-nums text-dim">11.8s · 124k tok · 84k cached · $0.07 · 2 patches</span>
+</div>
+</div>
+<span class="font-label text-[10px] tracking-[0.1em] px-2.5 py-1 rounded-full border border-crimson/30 bg-crimson/10 text-crimson shrink-0">/compact</span>
+</div>
+<div class="py-3 flex items-center justify-between gap-space-md">
+<div class="flex items-baseline gap-space-md">
+<span class="font-telemetry text-[26px] leading-none tabular-nums text-dimmer">03</span>
+<div class="flex flex-col gap-1">
+<span class="font-body text-[13.5px] font-medium text-fg">Synthesize migration &amp; rollback plan</span>
+<span class="font-label text-[11px] tracking-normal tabular-nums text-dim">16.4s · 127k tok · 71k cached · $0.08 · 3 patches</span>
+</div>
+</div>
+<span class="font-label text-[10px] tracking-[0.1em] px-2.5 py-1 rounded-full border border-crimson/30 bg-crimson/10 text-crimson shrink-0">/compact</span>
+</div>
+<div class="py-3 flex items-center justify-between gap-space-md">
+<div class="flex items-baseline gap-space-md">
+<span class="font-telemetry text-[26px] leading-none tabular-nums text-dimmer">04</span>
+<div class="flex flex-col gap-1">
+<span class="font-body text-[13.5px] font-medium text-fg">Audit lock-free queue memory order</span>
+<span class="font-label text-[11px] tracking-normal tabular-nums text-dim">19.1s · 126k tok · 64k cached · $0.09 · 1 patch</span>
+</div>
+</div>
+<span class="font-label text-[10px] tracking-[0.1em] px-2.5 py-1 rounded-full border border-crimson/30 bg-crimson/10 text-crimson shrink-0">/compact</span>
+</div>
+<div class="py-3 flex items-center justify-between gap-space-md">
+<div class="flex items-baseline gap-space-md">
+<span class="font-telemetry text-[26px] leading-none tabular-nums text-dimmer">05</span>
+<div class="flex flex-col gap-1">
+<span class="font-body text-[13.5px] font-medium text-fg">Verify telemetry schema compatibility</span>
+<span class="font-label text-[11px] tracking-normal tabular-nums text-dim">12.5s · 122k tok · 59k cached · $0.07 · 2 patches</span>
+</div>
+</div>
+<span class="font-label text-[10px] tracking-[0.1em] px-2.5 py-1 rounded-full border border-crimson/30 bg-crimson/10 text-crimson shrink-0">/compact</span>
+</div>
+<div class="pt-3 flex items-center justify-between gap-space-md">
+<div class="flex items-baseline gap-space-md">
+<span class="font-telemetry text-[26px] leading-none tabular-nums text-dimmer">06</span>
+<div class="flex flex-col gap-1">
+<span class="font-body text-[13.5px] font-medium text-fg">Emit signed release-gate manifest</span>
+<span class="font-label text-[11px] tracking-normal tabular-nums text-dim">10.9s · 119k tok · 52k cached · $0.06 · 0 patches</span>
+</div>
+</div>
+<span class="font-label text-[10px] tracking-[0.1em] px-2.5 py-1 rounded-full border border-crimson/30 bg-crimson/10 text-crimson shrink-0">/compact</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Card: Lockstep -->
+<div class="lane-card p-[3px] rounded-[26px] border border-line bg-fg/[0.02]">
+<div class="bg-panel rounded-[23px] border border-line p-space-lg glass-highlight h-full flex flex-col gap-space-lg">
+<div class="flex items-start justify-between gap-space-md pb-space-md border-b border-line">
+<div class="flex flex-col gap-space-xs">
+<span class="font-label text-[10px] tracking-[0.2em] uppercase text-dimmer">Lockstep Lane</span>
+<span class="font-label text-[12px] tracking-[0.04em] text-emerald">Savant 4M / zero compaction / Snap gate</span>
+</div>
+<div class="flex flex-col items-end">
+<span class="font-telemetry text-[28px] leading-none tracking-[-0.04em] tabular-nums text-emerald">10/10</span>
+<span class="font-label text-[9.5px] tracking-[0.2em] uppercase text-dimmer mt-1">Invariants</span>
+</div>
+</div>
+<div class="flex flex-col divide-y divide-line">
+<div class="py-3 flex items-center justify-between gap-space-md">
+<div class="flex items-baseline gap-space-md">
+<span class="font-telemetry text-[26px] leading-none tabular-nums text-dimmer">01</span>
+<div class="flex flex-col gap-1">
+<span class="font-body text-[13.5px] font-medium text-fg">Ingest release diff &amp; symbol graph</span>
+<span class="font-label text-[11px] tracking-normal tabular-nums text-dim">12.1s · 1.22M tok · 1.21M cached · $0.08 · 4 patches</span>
+</div>
+</div>
+<span class="font-label text-[10px] tracking-[0.1em] px-2.5 py-1 rounded-full border border-emerald/30 bg-emerald/10 text-emerald shrink-0">Snap gate</span>
+</div>
+<div class="py-3 flex items-center justify-between gap-space-md">
+<div class="flex items-baseline gap-space-md">
+<span class="font-telemetry text-[26px] leading-none tabular-nums text-dimmer">02</span>
+<div class="flex flex-col gap-1">
+<span class="font-body text-[13.5px] font-medium text-fg">Trace cross-module ABI boundaries</span>
+<span class="font-label text-[11px] tracking-normal tabular-nums text-dim">8.4s · 1.22M tok · 1.21M cached · $0.05 · 2 patches</span>
+</div>
+</div>
+<span class="font-label text-[10px] tracking-[0.1em] px-2.5 py-1 rounded-full border border-emerald/30 bg-emerald/10 text-emerald shrink-0">Snap gate</span>
+</div>
+<div class="py-3 flex items-center justify-between gap-space-md">
+<div class="flex items-baseline gap-space-md">
+<span class="font-telemetry text-[26px] leading-none tabular-nums text-dimmer">03</span>
+<div class="flex flex-col gap-1">
+<span class="font-body text-[13.5px] font-medium text-fg">Synthesize migration &amp; rollback plan</span>
+<span class="font-label text-[11px] tracking-normal tabular-nums text-dim">9.2s · 1.22M tok · 1.21M cached · $0.06 · 3 patches</span>
+</div>
+</div>
+<span class="font-label text-[10px] tracking-[0.1em] px-2.5 py-1 rounded-full border border-emerald/30 bg-emerald/10 text-emerald shrink-0">Snap gate</span>
+</div>
+<div class="py-3 flex items-center justify-between gap-space-md">
+<div class="flex items-baseline gap-space-md">
+<span class="font-telemetry text-[26px] leading-none tabular-nums text-dimmer">04</span>
+<div class="flex flex-col gap-1">
+<span class="font-body text-[13.5px] font-medium text-fg">Audit lock-free queue memory order</span>
+<span class="font-label text-[11px] tracking-normal tabular-nums text-dim">10.6s · 1.22M tok · 1.21M cached · $0.06 · 1 patch</span>
+</div>
+</div>
+<span class="font-label text-[10px] tracking-[0.1em] px-2.5 py-1 rounded-full border border-emerald/30 bg-emerald/10 text-emerald shrink-0">Snap gate</span>
+</div>
+<div class="py-3 flex items-center justify-between gap-space-md">
+<div class="flex items-baseline gap-space-md">
+<span class="font-telemetry text-[26px] leading-none tabular-nums text-dimmer">05</span>
+<div class="flex flex-col gap-1">
+<span class="font-body text-[13.5px] font-medium text-fg">Verify telemetry schema compatibility</span>
+<span class="font-label text-[11px] tracking-normal tabular-nums text-dim">7.9s · 1.22M tok · 1.21M cached · $0.05 · 2 patches</span>
+</div>
+</div>
+<span class="font-label text-[10px] tracking-[0.1em] px-2.5 py-1 rounded-full border border-emerald/30 bg-emerald/10 text-emerald shrink-0">Snap gate</span>
+</div>
+<div class="pt-3 flex items-center justify-between gap-space-md">
+<div class="flex items-baseline gap-space-md">
+<span class="font-telemetry text-[26px] leading-none tabular-nums text-dimmer">06</span>
+<div class="flex flex-col gap-1">
+<span class="font-body text-[13.5px] font-medium text-fg">Emit signed release-gate manifest</span>
+<span class="font-label text-[11px] tracking-normal tabular-nums text-dim">6.8s · 1.22M tok · 1.21M cached · $0.04 · 1 patch</span>
+</div>
+</div>
+<span class="font-label text-[10px] tracking-[0.1em] px-2.5 py-1 rounded-full border border-emerald/30 bg-emerald/10 text-emerald shrink-0">Snap gate</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 7. Three prose method cards -->
+<section class="grid grid-cols-1 md:grid-cols-3 gap-gutter" id="methods">
+<article class="rounded-[22px] border border-line bg-panel p-space-lg glass-highlight flex flex-col gap-space-sm">
+<span class="font-label text-[10px] tracking-[0.2em] uppercase text-emerald">01 / ZERO COMPACTION</span>
+<h2 class="font-section-h2 text-[16px] font-medium text-fg">Monotonic Prefix Retention</h2>
+<p class="font-body text-[13.5px] leading-relaxed text-dim">
+          The entire 1.22M-token repository snapshot remains resident in the 4M window across all six turns, eliminating lossy summarization boundaries.
+        </p>
+</article>
+<article class="rounded-[22px] border border-line bg-panel p-space-lg glass-highlight flex flex-col gap-space-sm">
+<span class="font-label text-[10px] tracking-[0.2em] uppercase text-emerald">02 / SNAP 1.3 GATE</span>
+<h2 class="font-section-h2 text-[16px] font-medium text-fg">Deterministic Invariant Checks</h2>
+<p class="font-body text-[13.5px] leading-relaxed text-dim">
+          Every candidate patch is evaluated against ten static and behavioral invariants before advancing to the next turn, preventing silent drift.
+        </p>
+</article>
+<article class="rounded-[22px] border border-line bg-panel p-space-lg glass-highlight flex flex-col gap-space-sm">
+<span class="font-label text-[10px] tracking-[0.2em] uppercase text-emerald">03 / KV TELEMETRY</span>
+<h2 class="font-section-h2 text-[16px] font-medium text-fg">99.4% Prefix Cache Stability</h2>
+<p class="font-body text-[13.5px] leading-relaxed text-dim">
+          Because no /compact rewrites mutate earlier turns, KV cache hit rates stay above 99%, keeping total six-turn execution cost at $0.34.
+        </p>
+</article>
+</section>
+<!-- 8. Invariant matrix -->
+<section class="w-full" id="invariants">
+<div class="rounded-[22px] border border-line bg-panel overflow-hidden glass-highlight">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-line-strong">
+<th class="py-3.5 px-space-lg font-label text-[10px] tracking-[0.2em] uppercase text-dim">id</th>
+<th class="py-3.5 px-space-lg font-label text-[10px] tracking-[0.2em] uppercase text-dim">invariant</th>
+<th class="py-3.5 px-space-lg font-label text-[10px] tracking-[0.2em] uppercase text-dim">kind</th>
+<th class="py-3.5 px-space-lg font-label text-[10px] tracking-[0.2em] uppercase text-dim text-right">baseline verdict</th>
+<th class="py-3.5 px-space-lg font-label text-[10px] tracking-[0.2em] uppercase text-dim text-right">lockstep verdict</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-line font-label text-[12px] tracking-normal">
+<tr>
+<td class="py-3 px-space-lg tabular-nums text-dimmer">INV-01</td>
+<td class="py-3 px-space-lg font-body text-[13.5px] text-fg">ABI symbol export parity across libsubq</td>
+<td class="py-3 px-space-lg text-dim">static</td>
+<td class="py-3 px-space-lg text-right text-emerald">PASS</td>
+<td class="py-3 px-space-lg text-right text-emerald">PASS</td>
+</tr>
+<tr>
+<td class="py-3 px-space-lg tabular-nums text-dimmer">INV-02</td>
+<td class="py-3 px-space-lg font-body text-[13.5px] text-fg">Zero-allocation fast path in ring buffer</td>
+<td class="py-3 px-space-lg text-dim">memory</td>
+<td class="py-3 px-space-lg text-right text-emerald">PASS</td>
+<td class="py-3 px-space-lg text-right text-emerald">PASS</td>
+</tr>
+<tr>
+<td class="py-3 px-space-lg tabular-nums text-dimmer">INV-03</td>
+<td class="py-3 px-space-lg font-body text-[13.5px] text-fg">Acquire/release fence pairing on head_idx</td>
+<td class="py-3 px-space-lg text-dim">concurrency</td>
+<td class="py-3 px-space-lg text-right text-crimson">FAIL</td>
+<td class="py-3 px-space-lg text-right text-emerald">PASS</td>
+</tr>
+<tr>
+<td class="py-3 px-space-lg tabular-nums text-dimmer">INV-04</td>
+<td class="py-3 px-space-lg font-body text-[13.5px] text-fg">Rollback script idempotency on v1.3 schema</td>
+<td class="py-3 px-space-lg text-dim">migration</td>
+<td class="py-3 px-space-lg text-right text-emerald">PASS</td>
+<td class="py-3 px-space-lg text-right text-emerald">PASS</td>
+</tr>
+<tr>
+<td class="py-3 px-space-lg tabular-nums text-dimmer">INV-05</td>
+<td class="py-3 px-space-lg font-body text-[13.5px] text-fg">Telemetry span attributes match proto3</td>
+<td class="py-3 px-space-lg text-dim">schema</td>
+<td class="py-3 px-space-lg text-right text-emerald">PASS</td>
+<td class="py-3 px-space-lg text-right text-emerald">PASS</td>
+</tr>
+<tr>
+<td class="py-3 px-space-lg tabular-nums text-dimmer">INV-06</td>
+<td class="py-3 px-space-lg font-body text-[13.5px] text-fg">Deterministic seed propagation in worker pool</td>
+<td class="py-3 px-space-lg text-dim">replay</td>
+<td class="py-3 px-space-lg text-right text-emerald">PASS</td>
+<td class="py-3 px-space-lg text-right text-emerald">PASS</td>
+</tr>
+<tr>
+<td class="py-3 px-space-lg tabular-nums text-dimmer">INV-07</td>
+<td class="py-3 px-space-lg font-body text-[13.5px] text-fg">No unbounded retry loops on HTTP 429</td>
+<td class="py-3 px-space-lg text-dim">resilience</td>
+<td class="py-3 px-space-lg text-right text-emerald">PASS</td>
+<td class="py-3 px-space-lg text-right text-emerald">PASS</td>
+</tr>
+<tr>
+<td class="py-3 px-space-lg tabular-nums text-dimmer">INV-08</td>
+<td class="py-3 px-space-lg font-body text-[13.5px] text-fg">Strict bounds check on 4M window slice</td>
+<td class="py-3 px-space-lg text-dim">safety</td>
+<td class="py-3 px-space-lg text-right text-emerald">PASS</td>
+<td class="py-3 px-space-lg text-right text-emerald">PASS</td>
+</tr>
+<tr>
+<td class="py-3 px-space-lg tabular-nums text-dimmer">INV-09</td>
+<td class="py-3 px-space-lg font-body text-[13.5px] text-fg">Signed manifest SHA-256 digest matches</td>
+<td class="py-3 px-space-lg text-dim">attestation</td>
+<td class="py-3 px-space-lg text-right text-emerald">PASS</td>
+<td class="py-3 px-space-lg text-right text-emerald">PASS</td>
+</tr>
+<tr>
+<td class="py-3 px-space-lg tabular-nums text-dimmer">INV-10</td>
+<td class="py-3 px-space-lg font-body text-[13.5px] text-fg">Zero regression on p99.9 tail latency</td>
+<td class="py-3 px-space-lg text-dim">perf</td>
+<td class="py-3 px-space-lg text-right text-emerald">PASS</td>
+<td class="py-3 px-space-lg text-right text-emerald">PASS</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<!-- 9. Receipts block -->
+<section class="w-full" id="receipts">
+<div class="rounded-[20px] border border-line bg-panel p-space-lg glass-highlight flex flex-col gap-space-md">
+<div class="flex items-center justify-between border-b border-line pb-space-sm">
+<span class="font-label text-[10px] tracking-[0.2em] uppercase text-dim">Execution Receipts</span>
+<span class="font-label text-[10px] tracking-[0.2em] uppercase text-emerald">VERIFIED</span>
+</div>
+<div class="font-label text-[11px] leading-relaxed tracking-normal tabular-nums text-dim flex flex-col gap-1.5">
+<div>turn_01 · resp_01J9X7K2M4N8P6Q1R3S5T7V9W0 · lockstep_sha256:8f4e2a1c · 12.1s · snap_gate=PASS</div>
+<div>turn_02 · resp_01J9X7K5B8D2F4H6J0L3N5P7R9 · lockstep_sha256:3c9b7d0e · 8.4s · snap_gate=PASS</div>
+<div>turn_03 · resp_01J9X7K8W1Y3Z5A7C9E2G4I6K8 · lockstep_sha256:6a1f9e4b · 9.2s · snap_gate=PASS</div>
+<div>turn_04 · resp_01J9X7M1M3O5Q7S9U2W4Y6A8C0 · lockstep_sha256:9d2c5b8a · 10.6s · snap_gate=PASS</div>
+<div>turn_05 · resp_01J9X7M4E6G8I0K2M4O6Q8S0U2 · lockstep_sha256:4e7a1c3f · 7.9s · snap_gate=PASS</div>
+<div>turn_06 · resp_01J9X7M7W9Y1A3C5E7G9I1K3M5 · lockstep_sha256:1b8d4f6e · 6.8s · snap_gate=PASS</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="w-full bg-bg dark:bg-bg border-t border-line dark:border-line">
+<div class="flex flex-col sm:flex-row justify-between items-center gap-space-md w-full max-w-[1240px] mx-auto px-space-lg py-space-lg">
+<span class="font-label text-label text-fg dark:text-fg">Release-Ablation Harness Studio</span>
+<div class="flex items-center gap-space-lg">
+<a class="font-label text-label text-dim dark:text-dim hover:text-fg dark:hover:text-fg transition-colors duration-150" href="#methods">Documentation</a>
+<a class="font-label text-label text-dim dark:text-dim hover:text-fg dark:hover:text-fg transition-colors duration-150" href="#invariants">Invariants</a>
+<a class="font-label text-label text-dim dark:text-dim hover:text-fg dark:hover:text-fg transition-colors duration-150" href="#receipts">Receipts</a>
+</div>
+</div>
+</footer>
+<script>
+    (function () {
+      const statusEl = document.getElementById('harness-status');
+      const runLiveBtn = document.getElementById('run-live-btn');
+      const navRunBtn = document.getElementById('nav-run-btn');
+      const loadReplayBtn = document.getElementById('load-replay-btn');
+
+      function triggerLiveRun() {
+        if (!statusEl) return;
+        statusEl.textContent = 'STATUS: EXECUTING 6-TURN ABLATION...';
+        statusEl.classList.remove('text-dimmer');
+        statusEl.classList.add('text-emerald');
+        setTimeout(() => {
+          statusEl.textContent = 'STATUS: LOCKSTEP 10/10 VERIFIED';
+        }, 1200);
+      }
+
+      if (runLiveBtn) runLiveBtn.addEventListener('click', triggerLiveRun);
+      if (navRunBtn) navRunBtn.addEventListener('click', triggerLiveRun);
+      if (loadReplayBtn) {
+        loadReplayBtn.addEventListener('click', () => {
+          if (!statusEl) return;
+          statusEl.textContent = 'STATUS: VERIFIED REPLAY LOADED';
+          statusEl.classList.remove('text-emerald');
+          statusEl.classList.add('text-dim');
+        });
+      }
+    })();
+  </script>
+</body></html>

@@ -1,0 +1,157 @@
+// LOCALHOST ONLY. Static UI + SSE run stream. No deploy step is wired in here.
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { SubQ } from './src/subq.mjs';
+import { runLockstep, runBaseline } from './src/harness.mjs';
+import { buildWorkspace } from './src/corpus.mjs';
+import { INVARIANTS } from './src/verifier.mjs';
+
+const ROOT = path.dirname(fileURLToPath(import.meta.url));
+const PORT = Number(process.env.PORT || 4317);
+const WEB = path.join(ROOT, 'web');
+const ARTIFACT = path.join(ROOT, 'artifacts', 'ablation-report.json');
+const TEMPLATE = path.join(ROOT, 'workspace');
+
+const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+
+/** One paid run at a time on this server; SSE streams are expensive and mutate shared output. */
+let running = false;
+
+function sendJSON(res, code, obj) {
+  const body = JSON.stringify(obj);
+  res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+  res.end(body);
+}
+
+function serveStatic(res, rel) {
+  const abs = path.join(WEB, rel === '/' ? 'index.html' : rel);
+  const inside = path.relative(WEB, abs);
+  if (inside.startsWith('..') || path.isAbsolute(inside)) return false;
+  let stat = null;
+  try { stat = fs.statSync(abs); } catch { return false; }
+  if (!stat.isFile()) return false;
+  const stream = fs.createReadStream(abs);
+  stream.on('error', () => { try { res.destroy(); } catch { /* already gone */ } });
+  res.writeHead(200, { 'Content-Type': MIME[path.extname(abs)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+  stream.pipe(res);
+  return true;
+}
+
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url, `http://localhost:${PORT}`);
+
+  if (url.pathname === '/api/health') {
+    return sendJSON(res, 200, {
+      ok: true, port: PORT,
+      hasKey: Boolean(process.env.SUBQ_API_KEY),
+      workspace: fs.existsSync(TEMPLATE),
+      artifact: fs.existsSync(ARTIFACT),
+      invariants: INVARIANTS.map((i) => ({ id: i.id, title: i.title, kind: i.kind })),
+    });
+  }
+
+  if (url.pathname === '/api/report') {
+    if (!fs.existsSync(ARTIFACT)) return sendJSON(res, 404, { error: 'no verified run yet — hit /api/run' });
+    try {
+      return sendJSON(res, 200, JSON.parse(fs.readFileSync(ARTIFACT, 'utf8')));
+    } catch (err) {
+      return sendJSON(res, 500, { error: `artifact unreadable: ${err.message}` });
+    }
+  }
+
+  if (url.pathname === '/api/run') {
+    const lane = (url.searchParams.get('lane') || 'both').toLowerCase();
+    if (!['both', 'lockstep', 'baseline'].includes(lane)) {
+      return sendJSON(res, 400, { error: `unknown lane "${lane}" — use both, lockstep or baseline` });
+    }
+    if (running) {
+      return sendJSON(res, 409, { error: 'a run is already in flight on this server; wait for it to finish' });
+    }
+    running = true;
+    res.writeHead(200, {
+      'Content-Type': 'text/event-stream; charset=utf-8',
+      'Cache-Control': 'no-cache, no-transform',
+      Connection: 'keep-alive',
+      'X-Accel-Buffering': 'no',
+    });
+
+    let clientGone = false;
+    req.on('close', () => { clientGone = true; });
+    const send = (obj) => {
+      if (clientGone) throw new Error('client disconnected — run cancelled');
+      try { res.write(`data: ${JSON.stringify(obj)}\n\n`); } catch { throw new Error('client disconnected — run cancelled'); }
+    };
+
+    if (!process.env.SUBQ_API_KEY) {
+      send({ type: 'error', message: 'SUBQ_API_KEY is not set for this server process' });
+      running = false;
+      return res.end();
+    }
+
+    try {
+      if (!fs.existsSync(TEMPLATE)) {
+        send({ type: 'log', message: 'generating workspace corpus…' });
+        buildWorkspace(TEMPLATE);
+      }
+      const runId = new Date().toISOString().replace(/[:.]/g, '-');
+      const runDir = path.join(ROOT, 'runs', runId);
+      const clients = { lockstep: new SubQ({ minIntervalMs: 1500 }), baseline: new SubQ({ minIntervalMs: 400 }) };
+      const results = {};
+      send({ type: 'run_start', runId, lane });
+
+      if (lane === 'lockstep' || lane === 'both') {
+        results.lockstep = await runLockstep({ client: clients.lockstep, templateDir: TEMPLATE, runDir, onEvent: send });
+      }
+      if (lane === 'baseline' || lane === 'both') {
+        results.baseline = await runBaseline({ client: clients.baseline, templateDir: TEMPLATE, runDir, onEvent: send });
+      }
+
+      const report = buildReport(runId, results, clients);
+      if (Object.keys(results).length > 0) {
+        fs.mkdirSync(path.join(ROOT, 'artifacts'), { recursive: true });
+        fs.mkdirSync(runDir, { recursive: true });
+        fs.writeFileSync(path.join(runDir, 'report.json'), JSON.stringify(report, null, 2));
+        fs.writeFileSync(ARTIFACT, JSON.stringify(report, null, 2));
+      }
+      send({ type: 'report', report });
+      running = false;
+      res.end();
+    } catch (err) {
+      running = false;
+      try { send({ type: 'error', message: err.message, stack: (err.stack || '').split('\n').slice(0, 4) }); } catch { /* client gone */ }
+      res.end();
+    }
+    return;
+  }
+
+  if (serveStatic(res, url.pathname)) return;
+  res.writeHead(404, { 'Content-Type': 'text/plain' });
+  res.end('not found');
+});
+
+function buildReport(runId, results, clients) {
+  return {
+    runId, generatedAt: new Date().toISOString(), task: 'payouts-idempotency',
+    model: 'subq-savant-1.4', snapModel: 'subq-snap-1.3',
+    lanes: Object.fromEntries(Object.entries(results).map(([k, v]) => [k, {
+      passed: v.passed, total: v.total, compactions: v.compactions, tapeTokens: v.tapeTokens || null,
+      smoke: v.smoke, usage: clients[k]?.usage, invariants: v.invariants,
+      turns: v.turns.map((t) => ({ turn: t.turn, role: t.role, responseId: t.responseId, ms: t.ms, usage: t.usage, patches: t.patches, snap: t.snap || null, compaction: t.compaction || null })),
+    }])),
+    totals: {
+      cost: Object.values(clients).reduce((a, c) => a + c.usage.cost, 0),
+      input: Object.values(clients).reduce((a, c) => a + c.usage.input, 0),
+      cached: Object.values(clients).reduce((a, c) => a + c.usage.cached, 0),
+      calls: Object.values(clients).reduce((a, c) => a + c.usage.calls, 0),
+    },
+  };
+}
+
+server.listen(PORT, '127.0.0.1', () => {
+  console.log(`LOCKSTEP local → http://localhost:${PORT}`);
+  console.log(`  workspace : ${fs.existsSync(TEMPLATE) ? 'ready' : 'missing (auto-generated on first run)'}`);
+  console.log(`  artifact  : ${fs.existsSync(ARTIFACT) ? 'verified run on disk' : 'none yet'}`);
+  console.log(`  api key   : ${process.env.SUBQ_API_KEY ? 'present' : 'MISSING — export SUBQ_API_KEY first'}`);
+});
