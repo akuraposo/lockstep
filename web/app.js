@@ -20,10 +20,9 @@ function stamp(line, detail, kind) {
   if (kind) el.classList.add(kind);
   $('#stamp-line').textContent = line;
   $('#stamp-detail').textContent = detail;
-  if (!el.classList.contains('landed')) {
-    // one orchestrated moment: the stamp lands when a verdict exists
-    requestAnimationFrame(() => el.classList.add('landed'));
-  }
+  // one orchestrated moment: the stamp lands when a verdict exists.
+  // Added directly, because requestAnimationFrame is suspended in background tabs.
+  if (!el.classList.contains('landed')) el.classList.add('landed');
 }
 
 function renderTelemetry(r) {

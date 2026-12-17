@@ -29,13 +29,22 @@ function serveStatic(res, rel) {
   const abs = path.join(WEB, rel === '/' ? 'index.html' : rel);
   const inside = path.relative(WEB, abs);
   if (inside.startsWith('..') || path.isAbsolute(inside)) return false;
-  let stat = null;
-  try { stat = fs.statSync(abs); } catch { return false; }
-  if (!stat.isFile()) return false;
-  const stream = fs.createReadStream(abs);
-  stream.on('error', () => { try { res.destroy(); } catch { /* already gone */ } });
-  res.writeHead(200, { 'Content-Type': MIME[path.extname(abs)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
-  stream.pipe(res);
+  let body = null;
+  try {
+    const stat = fs.statSync(abs);
+    if (!stat.isFile()) return false;
+    // small files, read them whole: piping a stream lets an open error fire after the
+    // headers are already on the wire, which truncates the response to nothing
+    body = fs.readFileSync(abs);
+  } catch {
+    return false;
+  }
+  res.writeHead(200, {
+    'Content-Type': MIME[path.extname(abs)] || 'application/octet-stream',
+    'Content-Length': body.length,
+    'Cache-Control': 'no-store',
+  });
+  res.end(body);
   return true;
 }
 

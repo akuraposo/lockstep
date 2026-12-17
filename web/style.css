@@ -120,18 +120,24 @@ h1 {
   margin-top: 10px;
   padding: 26px 30px 24px;
   min-width: 236px;
+  max-width: 100%;
   text-align: center;
   color: var(--ink-faint);
   border: 2px solid currentColor;
   outline: 1px solid currentColor;
   outline-offset: 4px;
   transform: rotate(-2.2deg);
-  opacity: 0;
+  opacity: 1;
 }
-.stamp.landed { animation: land 0.68s var(--ease) forwards; }
+/* the resting state is visible on its own; the animation is only an entrance */
+.stamp.landed { animation: land 0.68s var(--ease); }
+/* the entrance never touches opacity: if the animation cannot run, the stamp is
+   still fully visible instead of stuck at its first frame */
+/* starts inside the resting box and settles outward, so a frozen frame in a
+   background tab can never push the element past the viewport */
 @keyframes land {
-  from { opacity: 0; transform: rotate(-6deg) scale(1.14); }
-  to { opacity: 1; transform: rotate(-2.2deg) scale(1); }
+  from { transform: rotate(-1deg) scale(0.96); }
+  to { transform: rotate(-2.2deg) scale(1); }
 }
 .stamp-pass { color: var(--stamp-green); }
 .stamp-miss { color: var(--stamp-red); }
@@ -146,6 +152,7 @@ h1 {
 }
 .stamp-detail {
   display: block;
+  overflow-wrap: anywhere;
   margin-top: 10px;
   font-family: var(--mono);
   font-size: 11px;
@@ -361,7 +368,7 @@ h1 {
 /* ── responsive ─────────────────────────────────────────── */
 
 @media (max-width: 1000px) {
-  .verdict { grid-template-columns: 1fr; gap: 36px; }
+  .verdict { grid-template-columns: minmax(0, 1fr); gap: 36px; }
   .stamp { justify-self: start; margin-top: 0; }
   .ledger dl { grid-template-columns: 1fr 1fr; row-gap: 24px; }
   .ledger .entry { padding-left: 0; border-left: 0; }
@@ -377,6 +384,8 @@ h1 {
   .masthead, .sheet { padding-left: 20px; padding-right: 20px; }
   .masthead { padding-top: 16px; padding-bottom: 12px; flex-direction: column; gap: 4px; }
   .verdict { padding-top: 44px; }
+  /* a rotated box overflows a 375px viewport; square it up on phones */
+  .stamp { transform: none; min-width: 0; width: 100%; }
   .ledger dl { grid-template-columns: 1fr; }
   .ledger .entry { padding-left: 0; border-left: 0; }
   .ledger .entry:nth-child(even) { padding-left: 0; border-left: 0; }
