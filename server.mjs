@@ -120,11 +120,18 @@ const server = http.createServer(async (req, res) => {
       const results = {};
       send({ type: 'run_start', runId, lane });
 
+      const attempt = async (name, fn) => {
+        try { return await fn(); }
+        catch (err) {
+          send({ type: 'lane_failed', lane: name, message: err.message });
+          return { lane: name, error: err.message, invariants: [], passed: 0, total: 0, turns: [], compactions: 0, smoke: { ok: false, output: err.message } };
+        }
+      };
       if (lane === 'lockstep' || lane === 'both') {
-        results.lockstep = await runLockstep({ client: clients.lockstep, templateDir: TEMPLATE, runDir, onEvent: send });
+        results.lockstep = await attempt('lockstep', () => runLockstep({ client: clients.lockstep, templateDir: TEMPLATE, runDir, onEvent: send }));
       }
       if (lane === 'baseline' || lane === 'both') {
-        results.baseline = await runBaseline({ client: clients.baseline, templateDir: TEMPLATE, runDir, onEvent: send });
+        results.baseline = await attempt('baseline', () => runBaseline({ client: clients.baseline, templateDir: TEMPLATE, runDir, onEvent: send }));
       }
 
       const report = buildReport(runId, results, clients);
@@ -155,7 +162,7 @@ function buildReport(runId, results, clients) {
     runId, generatedAt: new Date().toISOString(), task: 'payouts-idempotency',
     model: 'subq-savant-1.4', snapModel: 'subq-snap-1.3',
     lanes: Object.fromEntries(Object.entries(results).map(([k, v]) => [k, {
-      passed: v.passed, total: v.total, compactions: v.compactions, tapeTokens: v.tapeTokens || null,
+      passed: v.passed, total: v.total, error: v.error || null, compactions: v.compactions, tapeTokens: v.tapeTokens || null,
       smoke: v.smoke, usage: clients[k]?.usage, invariants: v.invariants,
       turns: v.turns.map((t) => ({ turn: t.turn, role: t.role, responseId: t.responseId, ms: t.ms, usage: t.usage, patches: t.patches, snap: t.snap || null, compaction: t.compaction || null })),
     }])),

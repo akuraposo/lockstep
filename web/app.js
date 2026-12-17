@@ -132,10 +132,24 @@ function renderReceipts(r) {
   $('#receipts').textContent = lines.join('\n') || 'no run loaded';
 }
 
+function showLaneError(lane, error) {
+  const head = document.querySelector(`#lane-${lane} .lane-head`);
+  if (!head) return;
+  const old = head.querySelector('.lane-error');
+  if (old) old.remove();
+  if (!error) return;
+  const p = document.createElement('p');
+  p.className = 'lane-error';
+  p.textContent = `this lane failed: ${error}`;
+  head.appendChild(p);
+}
+
 function render(r) {
   report = r;
   renderTurns('baseline', r.lanes?.baseline?.turns || []);
   renderTurns('lockstep', r.lanes?.lockstep?.turns || []);
+  showLaneError('baseline', r.lanes?.baseline?.error);
+  showLaneError('lockstep', r.lanes?.lockstep?.error);
   renderTelemetry(r);
   renderMatrix(r);
   renderReceipts(r);

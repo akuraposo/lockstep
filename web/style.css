@@ -205,6 +205,7 @@ h1 {
 .lane-head { display: block; border-bottom: 2px solid var(--ink); padding-bottom: 14px; }
 .lane-head h2 { margin: 0; font-size: 23px; font-weight: 500; letter-spacing: -0.015em; }
 .lane-spec { margin: 8px 0 0; max-width: 44ch; font-size: 13.5px; line-height: 1.55; color: var(--ink-soft); }
+.lane-error { margin: 12px 0 0; padding: 8px 10px; font-family: var(--mono); font-size: 11px; color: var(--stamp-red); background: #f4e6e4; overflow-wrap: anywhere; }
 .lane-score { margin: 16px 0 0; display: flex; align-items: baseline; gap: 8px; }
 .lane-score span:first-child { font-family: var(--mono); font-size: 30px; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
 .lane-score .of { font-family: var(--serif); font-size: 13px; color: var(--ink-faint); }

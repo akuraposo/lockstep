@@ -15,7 +15,7 @@ export class SubQError extends Error {
 }
 
 export class SubQ {
-  constructor({ apiKey = process.env.SUBQ_API_KEY, base = BASE, minIntervalMs = 900, maxRetries = 4, timeoutMs = 300_000, maxBodyChars = 40_000_000 } = {}) {
+  constructor({ apiKey = process.env.SUBQ_API_KEY, base = BASE, minIntervalMs = 900, maxRetries = 4, timeoutMs = 600_000, maxBodyChars = 40_000_000, hardDeadlineMs = 900_000 } = {}) {
     if (!apiKey) throw new Error('SUBQ_API_KEY is not set');
     this.apiKey = apiKey;
     this.base = base;
@@ -23,6 +23,7 @@ export class SubQ {
     this.maxRetries = maxRetries;
     this.timeoutMs = timeoutMs;
     this.maxBodyChars = maxBodyChars;
+    this.hardDeadlineMs = hardDeadlineMs;
     this._lastCall = 0;
     this._chain = Promise.resolve();
     this.usage = { calls: 0, input: 0, cached: 0, output: 0, cost: 0, byLane: {} };
@@ -42,25 +43,28 @@ export class SubQ {
   async _post(path, body, label) {
     await this._pace();
     let attempt = 0;
+    const deadline = Date.now() + this.hardDeadlineMs;
     for (;;) {
       let res;
+      let text;
       try {
+        // the abort signal covers the body read too, so both calls sit inside the try:
+        // a timeout mid-stream is a transport failure and must be retried, not fatal
         res = await fetch(this.base + path, {
           method: 'POST',
           headers: { 'Authorization': `Bearer ${this.apiKey}`, 'Content-Type': 'application/json' },
           body: JSON.stringify(body),
           signal: AbortSignal.timeout(this.timeoutMs),
         });
+        text = await res.text();
       } catch (err) {
-        // transport failure (reset, DNS, TLS, timeout) — retried, then surfaced
-        if (attempt >= this.maxRetries) throw new SubQError(0, { error: { message: err.message } }, label);
+        if (attempt >= this.maxRetries || Date.now() > deadline) throw new SubQError(0, { error: { message: err.message } }, label);
         attempt += 1;
         await sleep(this._backoff(attempt));
         this._lastCall = Date.now();
         continue;
       }
 
-      const text = await res.text();
       if (text.length > this.maxBodyChars) {
         throw new SubQError(413, { error: { message: `response body over ${this.maxBodyChars} chars` } }, label);
       }

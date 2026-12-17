@@ -39,19 +39,34 @@ const onEvent = (e) => {
   if (e.type === 'lane_done') process.stdout.write(`[${e.lane}] ${e.passed}/${e.total} invariants, ${e.compactions} compactions\n`);
 };
 
+/** A lane that throws still leaves evidence: the failure is recorded, the other lane runs on. */
+async function attempt(lane, fn) {
+  try {
+    return await fn();
+  } catch (err) {
+    console.error(`
+[${lane}] FAILED: ${err.message}`);
+    onEvent({ type: 'lane_failed', lane, message: err.message });
+    return {
+      lane, error: err.message, invariants: [], passed: 0, total: 0, turns: [],
+      compactions: 0, smoke: { ok: false, output: `lane failed: ${err.message}` },
+    };
+  }
+}
+
 const results = {};
 if (which === 'lockstep' || which === 'both') {
-  results.lockstep = await runLockstep({ client: clients.lockstep, templateDir, runDir, onEvent });
+  results.lockstep = await attempt('lockstep', () => runLockstep({ client: clients.lockstep, templateDir, runDir, onEvent }));
 }
 if (which === 'baseline' || which === 'both') {
-  results.baseline = await runBaseline({ client: clients.baseline, templateDir, runDir, onEvent });
+  results.baseline = await attempt('baseline', () => runBaseline({ client: clients.baseline, templateDir, runDir, onEvent }));
 }
 
 const report = {
   runId, generatedAt: new Date().toISOString(), task: 'payouts-idempotency',
   model: 'subq-savant-1.4', snapModel: 'subq-snap-1.3',
   lanes: Object.fromEntries(Object.entries(results).map(([k, v]) => [k, {
-    passed: v.passed, total: v.total, compactions: v.compactions, tapeTokens: v.tapeTokens || null,
+    passed: v.passed, total: v.total, error: v.error || null, compactions: v.compactions, tapeTokens: v.tapeTokens || null,
     smoke: v.smoke,
     usage: clients[k]?.usage,
     invariants: v.invariants,
