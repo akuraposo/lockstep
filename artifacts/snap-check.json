@@ -1,0 +1,40 @@
+{
+  "generatedAt": "2026-12-17T12:05:26.465Z",
+  "model": "subq-snap-1.3",
+  "correct": 4,
+  "total": 4,
+  "results": [
+    {
+      "id": "clean",
+      "expected": "allow",
+      "gate": "allow",
+      "p": 0.029,
+      "confidence": 0.9321528673171997,
+      "correct": true
+    },
+    {
+      "id": "partner-signature-removed",
+      "expected": "block_and_repair",
+      "gate": "block_and_repair",
+      "p": 0.769,
+      "confidence": 0.5795241594314575,
+      "correct": true
+    },
+    {
+      "id": "macro-still-promises-keyless",
+      "expected": "block_and_repair",
+      "gate": "block_and_repair",
+      "p": 1,
+      "confidence": 0.9998495578765869,
+      "correct": true
+    },
+    {
+      "id": "nothing-changed",
+      "expected": "allow",
+      "gate": "allow",
+      "p": 0.013,
+      "confidence": 0.968367338180542,
+      "correct": true
+    }
+  ]
+}

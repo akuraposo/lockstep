@@ -10,6 +10,9 @@
     "corpus": "node scripts/corpus.mjs",
     "prove": "node scripts/prove.mjs",
     "probe": "node scripts/probe.mjs",
+    "bundle": "node scripts/bundle.mjs",
+    "snap-check": "node scripts/snap-check.mjs",
+    "test": "node --test tests/verifier.test.mjs",
     "verify": "node scripts/verify.mjs"
   }
 }

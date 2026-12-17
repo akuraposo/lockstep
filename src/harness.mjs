@@ -118,10 +118,30 @@ function applyPatches(dir, patches) {
   return applied;
 }
 
+
+/** The gate must judge the change itself, not a list of file names. */
+function releaseEvidence(dir, paths, maxChars = 60_000) {
+  const uniq = [...new Set(paths)];
+  const parts = [];
+  let used = 0;
+  for (const rel of uniq) {
+    let text = '';
+    try { text = fs.readFileSync(path.join(dir, rel), 'utf8'); } catch { continue; }
+    const piece = `===== ${rel} (released content) =====\n${text}`;
+    if (used + piece.length > maxChars) {
+      parts.push(`===== ${rel} - omitted, evidence budget reached =====`);
+      break;
+    }
+    parts.push(piece);
+    used += piece.length;
+  }
+  return parts.join('\n\n') || 'no files changed';
+}
 async function snapGate(client, work, changed) {
   const ledger = fs.readFileSync(path.join(work, 'ops/vip-sla-ledger.md'), 'utf8').slice(0, 6000);
+  const evidence = releaseEvidence(work, Array.isArray(changed) ? changed : []);
   const res = await client.decide({
-    state: `${SNAP_RULES}\n\nPARTNER COMMITMENTS (verbatim):\n${ledger}\n\nFILES CHANGED BY THE RELEASE:\n${changed || 'no files changed'}`,
+    state: `${SNAP_RULES}\n\nPARTNER COMMITMENTS (verbatim):\n${ledger}\n\nTHE RELEASE ITSELF (changed files, full content):\n${evidence}`,
     questions: {
       violates_rules: {
         type: 'noul',
@@ -229,7 +249,7 @@ ${step.arch ? ARCH_PROTOCOL : PROTOCOL}`;
 
   // Snap gate on the assembled release. A BLOCK buys a repair turn on the same unbroken tape.
   let repairs = 0;
-  let verdict = await snapGate(client, work, [...new Set(changed)].join(', '));
+  let verdict = await snapGate(client, work, changed);
   turns[turns.length - 1].snap = verdict;
   onEvent({ type: 'snap', lane: 'lockstep', answers: verdict, repairs });
 
@@ -264,7 +284,7 @@ ${PROTOCOL}`,
     };
     turns.push(turn);
     onEvent({ type: 'turn', lane: 'lockstep', ...turn });
-    verdict = await snapGate(client, work, [...new Set(changed)].join(', '));
+    verdict = await snapGate(client, work, changed);
     turn.snap = verdict;
     onEvent({ type: 'snap', lane: 'lockstep', answers: verdict, repairs });
   }
@@ -381,7 +401,7 @@ export async function runBaseline({ client, templateDir, runDir, onEvent = () =>
   }
 
   let repairs = 0;
-  let verdict = await snapGate(client, work, [...new Set(changed)].join(', '));
+  let verdict = await snapGate(client, work, changed);
   turns[turns.length - 1].snap = verdict;
   onEvent({ type: 'snap', lane: 'baseline', answers: verdict, repairs });
 
@@ -421,7 +441,7 @@ ${PROTOCOL}`,
     };
     turns.push(turn);
     onEvent({ type: 'turn', lane: 'baseline', ...turn });
-    verdict = await snapGate(client, work, [...new Set(changed)].join(', '));
+    verdict = await snapGate(client, work, changed);
     turn.snap = verdict;
     onEvent({ type: 'snap', lane: 'baseline', answers: verdict, repairs });
   }
@@ -433,4 +453,4 @@ ${PROTOCOL}`,
   return out;
 }
 
-export { applyPatches, runSmoke };
+export { applyPatches, runSmoke, SNAP_RULES };
