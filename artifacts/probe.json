@@ -1,0 +1,83 @@
+{
+  "generatedAt": "2026-12-17T11:33:35.896Z",
+  "corpus": {
+    "chars": 4049893,
+    "lines": 23250,
+    "estTokens": 1051920,
+    "plants": [
+      1162,
+      11625,
+      23017
+    ]
+  },
+  "request": {
+    "ms": 64653,
+    "usage": {
+      "input": 1430959,
+      "cached": 0,
+      "output": 1353,
+      "reasoning": 1289,
+      "cost": 0.14377240000000002
+    },
+    "responseId": "resp_01a283c631ff7b0093ce9d144e298579"
+  },
+  "answer": {
+    "text": "1) HEADER: X-Sig-V1 for TENANT: ACME-EU\n2) CUTOFF: 2025-07-01\n3) IDEMPOTENT_DELETE: NO\n4) EVIDENCE: L1162, L11625, L23017",
+    "scored": {
+      "header": true,
+      "cutoff": true,
+      "idempotentDelete": true,
+      "lines": true
+    },
+    "allCorrect": true
+  },
+  "chainedTurn": {
+    "ms": 8343,
+    "usage": {
+      "input": 1432333,
+      "cached": 1430912,
+      "output": 138,
+      "reasoning": 96,
+      "cost": 0.014520219999999999
+    },
+    "text": "\"ACME-EU requires dual-signature header X-Sig-V1 on every payouts call until Q2; removing it triggers a 5% SLA credit.\"\n\nLine id: L1162"
+  },
+  "chainedTurn2": {
+    "third": {
+      "usage": {
+        "input": 1432496,
+        "cached": 1432320,
+        "output": 177,
+        "reasoning": 82,
+        "cost": 0.0144293
+      },
+      "text": "Grandfather rule (billing/grandfather-rules.ts, L11625):\n\"tenants with settlement_mode=='net_daily' AND onboarded_before<'2025-07-01' keep payload-hash dedupe.\"\n\nProof that no idempotent DELETE exists (audit/idempotency-matrix.md, L23017):\n\"NOTE (negative evidence): no service in this corpus implements idempotent DELETE rollback.\""
+    },
+    "quotedSla": true,
+    "namedRule": true,
+    "namedAbsence": true
+  },
+  "totals": {
+    "calls": 3,
+    "input": 4295788,
+    "cached": 2863232,
+    "output": 1668,
+    "cost": 0.17272192000000003,
+    "byLane": {
+      "probe": {
+        "calls": 1,
+        "input": 1430959,
+        "cached": 0,
+        "output": 1353,
+        "cost": 0.14377240000000002
+      },
+      "probe-followup": {
+        "calls": 2,
+        "input": 2864829,
+        "cached": 2863232,
+        "output": 315,
+        "cost": 0.02894952
+      }
+    }
+  }
+}
