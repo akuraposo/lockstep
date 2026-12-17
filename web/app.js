@@ -48,7 +48,7 @@ function renderTelemetry(r) {
     const missed = l.total - l.passed;
     stamp(
       missed === 0 ? 'all kept' : `${missed} missed`,
-      `unbroken lane ${l.passed}/${l.total} · retrieval lane ${b ? b.passed : '—'}/${TOTAL}`,
+      `unbroken lane ${l.passed}/${l.total}, retrieval lane ${b ? b.passed : '—'}/${TOTAL}`,
       missed === 0 ? 'stamp-pass' : 'stamp-miss',
     );
   }
@@ -148,7 +148,7 @@ async function loadReplay() {
     const res = await fetch('/api/report');
     if (!res.ok) { setStatus('no verified run on disk yet'); return; }
     render(await res.json());
-    setStatus(`verified run · ${report.runId}`);
+    setStatus(`verified run, ${report.runId}`);
   } catch {
     setStatus('could not read the run');
   }
@@ -192,11 +192,11 @@ function startLive() {
       const fresh = turnItem(e, e.lane);
       const old = pending[e.lane].get(String(e.turn));
       if (old) old.replaceWith(fresh); else $(`#tl-${e.lane}`).appendChild(fresh);
-      setStatus(`running · ${e.lane} turn ${e.turn} · ${money(e.usage?.cost)}`, true);
+      setStatus(`running, ${e.lane} turn ${e.turn}, ${money(e.usage?.cost)}`, true);
     }
     if (e.type === 'report') {
       render(e.report);
-      setStatus(`finished · ${report.runId}`);
+      setStatus(`finished, ${report.runId}`);
       $('#btn-live').disabled = false;
       if (stream) { stream.close(); stream = null; }
     }
