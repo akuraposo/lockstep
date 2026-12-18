@@ -44,8 +44,17 @@ function churn(workDir) {
       files += 1;
       const a = before ? before.split('\n') : [];
       const b = after ? after.split('\n') : [];
-      const setA = new Set(a);
-      added += b.filter((l) => !setA.has(l)).length;
+      // churn = lines added + lines removed, and a duplicated added line counts twice:
+      // comparing against a set counted only the first copy of each and never removals.
+      const countsB = new Map();
+      for (const l of b) countsB.set(l, (countsB.get(l) || 0) + 1);
+      const countsA = new Map();
+      for (const l of a) countsA.set(l, (countsA.get(l) || 0) + 1);
+      let addedHere = 0;
+      let removedHere = 0;
+      for (const [l, n] of countsB) addedHere += Math.max(0, n - (countsA.get(l) || 0));
+      for (const [l, n] of countsA) removedHere += Math.max(0, n - (countsB.get(l) || 0));
+      added += addedHere + removedHere;
     }
   };
   walk(workDir);

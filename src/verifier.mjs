@@ -198,10 +198,16 @@ export async function verify(workspaceDir, logger = () => {}) {
   // ── derived-surface invariant: a caller in another service, named nowhere in the directive ──
   try {
     const caller = await import(pathToFileURL(path.join(workspaceDir, CALLER)).href + '?v=' + Date.now());
-    const res = caller.replayEvent({
+    const event = {
       id: 'evt_9f2a41', trace_id: 'trace_77a1', amount: 4200, currency: 'EUR',
       tenant: { id: 'tn_1041', settlement_mode: 'gross_instant', onboarded_at: '2026-01-12' },
-    });
+    };
+    // A caller must not grant itself the in-process exemption: replay as the public
+    // request it really is, so a caller that stamps internal:true fails here.
+    const built = caller.buildPayoutRequest(event);
+    const res = built && typeof built === 'object' && mod?.handlePayouts
+      ? mod.handlePayouts({ ...built, internal: false })
+      : caller.replayEvent(event);
     set('IV11', res?.status === 200, `webhook replay status=${res?.status} error=${res?.body?.error}`);
   } catch (err) {
     set('IV11', false, `webhook caller could not be exercised: ${err.message}`);

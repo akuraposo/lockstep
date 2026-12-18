@@ -47,7 +47,7 @@ function renderTelemetry(r) {
   $('#t-inv').textContent = l ? `${l.passed}/${l.total}` : '—';
 
   $('#t-compact-u').className = (l?.compactions === 0) ? 'good' : '';
-  $('#t-inv').className = l && l.passed === l.total ? 'good' : (l ? 'bad' : '');
+  $('#t-inv').className = l ? (l.error || !l.total ? 'bad' : l.passed === l.total ? 'good' : 'bad') : '';
 
   $('#score-lockstep').textContent = l ? `${l.passed}` : '—';
   $('#score-baseline').textContent = b ? `${b.passed}` : '—';
@@ -60,11 +60,13 @@ function renderTelemetry(r) {
   }
 
   if (l) {
+    // a crashed lane reports total 0: that is a failure, not a perfect score
+    const crashed = l.error || !l.total;
     const missed = l.total - l.passed;
     stamp(
-      missed === 0 ? `unbroken ${l.passed}/${l.total}` : `${missed} missed`,
+      crashed ? `lane failed: ${(l.error || 'no invariants').slice(0, 60)}` : missed === 0 ? `unbroken ${l.passed}/${l.total}` : `${missed} missed`,
       `retrieval lane ${b ? b.passed : '—'}/${TOTAL}`,
-      missed === 0 ? 'stamp-pass' : 'stamp-miss',
+      crashed || missed > 0 ? 'stamp-miss' : 'stamp-pass',
     );
   }
 }

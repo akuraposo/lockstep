@@ -40,7 +40,7 @@ From the runs where both sandboxes are comparable with the current corpus:
 | 13-14 | 9 files, 55 lines | 4 files, 27 lines |
 | 13-28 | 9 files, 92 lines | 5 files, 65 lines |
 
-The retrieval lane rewrites more lines than it needs on most runs and touches fewer files: it edits what it can see.
+The retrieval lane touches fewer files every time, and rewrites more lines in 2 of these 5 runs (11-05, 12-44): it edits what it can see, and what it can see is less.
 
 ## The twelve checks
 
