@@ -175,10 +175,13 @@ export async function handler(req, res) {
     return;
   }
 
-  // Serverless entry receives every /api/* path through one function: route on the tail.
+  // Serverless entry receives every path through one function: route on the original path.
+  // The rewrite hands over the request path verbatim (`route=api/report`, `route=style.css`,
+  // `route=` for `/`), so restore it as given instead of assuming an /api prefix.
   const route = url.searchParams.get('route');
-  if (url.pathname === '/api/index' && route) {
-    url.pathname = `/api/${Array.isArray(route) ? route[0] : route}`;
+  if (url.pathname === '/api/index' && route !== null) {
+    const tail = Array.isArray(route) ? route[0] : route;
+    url.pathname = '/' + tail;
     req.url = `${url.pathname}${url.search.replace(/[?&]route=[^&]*/, '')}`;
     return handler(req, res);
   }
