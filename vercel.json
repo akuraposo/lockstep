@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "functions": {
+    "api/index.mjs": {
+      "includeFiles": "{artifacts/**,web/**,workspace/**,src/**}"
+    }
+  },
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/api/index?route=$1" }
+  ]
+}

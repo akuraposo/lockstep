@@ -124,10 +124,12 @@ npm run regrade     # re-judge a stored run against the current verifier, free
 npm run snap-check  # four releases through the gate
 npm test            # the verifier's own nine cases
 npm run probe       # the API measurements above
-npm start           # the audit sheet on localhost:4317
+npm start           # the audit sheet on localhost:4317 (PORT overrides)
 ```
 
-`SUBQ_API_KEY` is required. Nothing here is wired to a deploy target.
+`SUBQ_API_KEY` is required for a live run; the sheet still replays the last stored run without it.
+
+The sheet is served by `server.mjs` locally and by `api/index.mjs` on a serverless host (`vercel.json` maps every route to it). Deployment is not required to read the audit: the artifacts it renders are committed.
 
 ## Limits
 

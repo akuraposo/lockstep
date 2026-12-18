@@ -4,6 +4,10 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>LOCKSTEP — release audit</title>
+<meta name="description" content="One release audited twice: a retrieval window against the whole repository held unbroken in a single 1.2 million token request." />
+<meta name="color-scheme" content="light" />
+<meta name="theme-color" content="#f1f1ec" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f1f1ec'/%3E%3Crect x='6' y='6' width='20' height='20' fill='none' stroke='%232c5c46' stroke-width='2'/%3E%3Cpath d='M11 16h10' stroke='%232c5c46' stroke-width='2'/%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,300;0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -11,25 +15,27 @@
 </head>
 <body>
 
+<a class="skip" href="#main">Skip to the audit</a>
+
 <header class="masthead">
   <span class="mh-name">Lockstep</span>
   <span class="mh-meta">release audit, subq-savant-1.4, snap 1.3</span>
 </header>
 
-<main class="sheet">
+<main class="sheet" id="main">
 
   <section class="verdict">
     <div class="verdict-copy">
       <h1>An audit of one release across a 1.2 million token platform.</h1>
       <p class="standfirst">A payouts service has to require an <span class="mono">Idempotency-Key</span> without breaking a partner contract, four grandfathered tenants, an in-process reconciler, and a webhook caller in another service. Two agents run the same directive. One sees the whole repository. One sees a retrieval window.</p>
       <div class="controls">
-        <button id="btn-live" class="primary">Run the audit</button>
-        <button id="btn-replay" class="secondary">Open the last verified run</button>
-        <span id="status" class="status">idle</span>
+        <button id="btn-live" class="primary" type="button">Run the audit</button>
+        <button id="btn-replay" class="secondary" type="button">Open the last verified run</button>
+        <span id="status" class="status" role="status">idle</span>
       </div>
     </div>
 
-    <aside class="stamp" id="stamp">
+    <aside class="stamp" id="stamp" aria-live="polite">
       <span class="stamp-word" id="stamp-line">not run</span>
       <span class="stamp-detail" id="stamp-detail">press run to produce a verdict</span>
     </aside>
@@ -37,9 +43,10 @@
 
   <section class="ledger" aria-label="Run figures">
     <dl>
-      <div class="entry wide"><dt>tokens held in one request</dt><dd id="t-tape">—</dd></div>
-      <div class="entry"><dt>compactions</dt><dd id="t-compact">—</dd></div>
-      <div class="entry"><dt>cached input</dt><dd id="t-cache">—</dd></div>
+      <div class="entry wide"><dt>largest request</dt><dd id="t-tape">—</dd></div>
+      <div class="entry"><dt>compactions, unbroken</dt><dd id="t-compact-u">—</dd></div>
+      <div class="entry"><dt>compactions, retrieval</dt><dd id="t-compact-r">—</dd></div>
+      <div class="entry"><dt>cached input, across turns</dt><dd id="t-cache">—</dd></div>
       <div class="entry"><dt>spend</dt><dd id="t-cost">—</dd></div>
       <div class="entry"><dt>invariants kept</dt><dd id="t-inv">—</dd></div>
     </dl>
@@ -70,19 +77,50 @@
     <div class="method-body">
       <p>The model, the directive, the file system, the Snap gate and the verifier are the same. The only variable is how much of the repository each agent is allowed to hold.</p>
       <p>The verifier is not a model. Eight checks import the shipped code and call it, two parse the published contract, two read every file in the corpus for text that should no longer exist. Each verdict below is printed by that code.</p>
-      <p>The verifier has eight tests of its own, including the two cases a reviewer used to break it. The gate was fed four releases, two of them deliberately broken, and blocked both.</p>
+      <p>The verifier has nine tests of its own, including the cases a reviewer and a run used to break it. The gate was fed four releases, two of them deliberately broken, and blocked both.</p>
     </div>
   </section>
 
   <section class="matrix-wrap">
     <h2>What each check found</h2>
     <table class="matrix" id="matrix">
+      <caption class="sr-only">Each invariant check, the measure it uses, and the verdict from each lane.</caption>
       <colgroup><col class="c-id"><col class="c-assert"><col class="c-kind"><col class="c-verdict"><col class="c-verdict"></colgroup>
       <thead>
         <tr><th scope="col">check</th><th scope="col">what it asserts</th><th scope="col">measure</th><th scope="col">retrieval</th><th scope="col">unbroken</th></tr>
       </thead>
       <tbody></tbody>
     </table>
+  </section>
+
+  <section class="spread">
+    <h2>Across seven runs</h2>
+    <p class="spread-note">The same two lanes, run seven times on the same release. A single run can be lucky; the spread is what a release team would actually plan around.</p>
+    <div class="spread-grid">
+      <div class="spread-lane">
+        <h3>Unbroken lane</h3>
+        <p class="spread-range"><span id="v-range-l"></span><span class="spread-of">invariants kept</span></p>
+        <dl class="spread-figures">
+          <div><dt>mean kept</dt><dd id="v-mean-l">—</dd></div>
+          <div><dt>compactions</dt><dd id="v-comp-l">—</dd></div>
+          <div><dt>mean cost</dt><dd id="v-cost-l">—</dd></div>
+          <div><dt>mean time</dt><dd id="v-time-l">—</dd></div>
+        </dl>
+        <div class="runs" id="v-runs-l"></div>
+      </div>
+      <div class="spread-lane">
+        <h3>Retrieval lane</h3>
+        <p class="spread-range"><span id="v-range-b"></span><span class="spread-of">invariants kept</span></p>
+        <dl class="spread-figures">
+          <div><dt>mean kept</dt><dd id="v-mean-b">—</dd></div>
+          <div><dt>compactions</dt><dd id="v-comp-b">—</dd></div>
+          <div><dt>mean cost</dt><dd id="v-cost-b">—</dd></div>
+          <div><dt>mean time</dt><dd id="v-time-b">—</dd></div>
+        </dl>
+        <div class="runs" id="v-runs-b"></div>
+      </div>
+    </div>
+    <p class="spread-caveat" id="v-caveat"></p>
   </section>
 
   <section class="bundle">
