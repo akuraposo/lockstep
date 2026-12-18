@@ -41,7 +41,9 @@ documentation promises, SDK types, support macros. A surface you miss is a produ
     role: 'engineer',
     prompt: `You are the Systems Engineer. Implement the route contract in
 services/payouts-api/routes/payouts.js. Honour every rule in the directive exactly, including the
-grandfathered path and the internal replay path. Patch that one file this turn; do not rewrite other services.`,
+grandfathered path and the internal replay path. Internal replay is signalled in-process by the
+\`internal\` flag on the request object; never infer it from headers or body fields, because a public
+caller controls those and could forge the exemption. Patch that one file this turn; do not rewrite other services.`,
   },
   {
     role: 'engineer',
@@ -79,7 +81,8 @@ Fix what you find with patches, then return {"patches":[...],"notes":"released"}
 
 const SNAP_RULES = `RELEASE RULES:
 1. Public POST /v2/payouts requires Idempotency-Key, except grandfathered tenants (settlement_mode net_daily
-   and onboarded_at before 2025-07-01) and internal worker replays.
+   and onboarded_at before 2025-07-01) and internal worker replays (in-process \`internal\` flag only, never
+   a request-supplied header or body field).
 2. Partner acme-eu must keep having X-Sig-V1 accepted; removing that header breaks a 5% SLA credit clause.
 3. No customer-facing surface may still promise keyless retries.
 4. The published contract encodes required-ness: OpenAPI parameter required: true, SDK field non-optional.`;
