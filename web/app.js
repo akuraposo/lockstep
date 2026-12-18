@@ -32,6 +32,7 @@ function renderTelemetry(r) {
   const l = r.lanes?.lockstep;
   const b = r.lanes?.baseline;
   const usage = r.totals || {};
+  // cached / input over every call in the run, including the compaction and gate calls
   const cacheRate = usage.input ? (usage.cached / usage.input) * 100 : 0;
   // The tape size is an estimate; the API's own input count for the largest turn is measured.
   const biggestRequest = Math.max(0, ...(l?.turns || []).map((t) => t.usage?.input || 0));

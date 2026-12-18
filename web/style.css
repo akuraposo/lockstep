@@ -554,3 +554,23 @@ button, summary { touch-action: manipulation; }
   .ledger .entry { padding-left: 0; border-left: 0; }
   .ledger .entry:nth-child(even) { padding-left: 0; border-left: 0; }
 }
+
+/* ── print: the sheet is a printed audit, so let it actually print ─────── */
+
+@page { margin: 14mm 12mm; }
+
+@media print {
+  :root { --paper: #fff; --paper-2: #f4f4f1; }
+  html, body { background: #fff; font-size: 10.5pt; }
+  .masthead, .sheet { max-width: none; padding-left: 0; padding-right: 0; }
+  .skip, .controls, .receipts, .btn, button { display: none !important; }
+  /* keep each verdict with the row it belongs to instead of splitting it */
+  .matrix tr, .turn, .spread-lane, .ledger .entry, .bundle pre { break-inside: avoid; }
+  .matrix thead { display: table-header-group; }
+  h1, h2, h3 { break-after: avoid; }
+  section { break-inside: auto; }
+  .verdict, .lanes, .matrix-wrap, .spread { border-color: #bbb; }
+  /* the stamp is the one bold object: keep it, minus the shadow and rotation */
+  .stamp { transform: none; box-shadow: none; animation: none; }
+  .turn-flag, .row-why { background: none; }
+}
