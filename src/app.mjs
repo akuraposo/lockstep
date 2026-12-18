@@ -24,7 +24,15 @@ const WRITABLE = (() => {
   }
 })();
 const RUNS_DIR = WRITABLE ? path.join(ROOT, 'runs') : path.join('/tmp', 'runs');
+// A run writes to /tmp when the deployment is read-only, but reading must fall back to
+// the artifact that shipped with the code: otherwise a deployed sheet reports "no run yet".
 const REPORT_PATH = WRITABLE ? ARTIFACT : path.join('/tmp', 'ablation-report.json');
+const readArtifact = (p) => {
+  for (const candidate of p === REPORT_PATH ? [REPORT_PATH, ARTIFACT] : [p]) {
+    if (fs.existsSync(candidate)) return candidate;
+  }
+  return null;
+};
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 
@@ -68,16 +76,17 @@ export async function handler(req, res) {
       ok: true, port: PORT,
       hasKey: Boolean(process.env.SUBQ_API_KEY),
       workspace: fs.existsSync(TEMPLATE),
-      artifact: fs.existsSync(REPORT_PATH),
+      artifact: Boolean(readArtifact(REPORT_PATH)),
       writable: WRITABLE,
       invariants: INVARIANTS.map((i) => ({ id: i.id, title: i.title, kind: i.kind })),
     });
   }
 
   if (url.pathname === '/api/report') {
-    if (!fs.existsSync(REPORT_PATH)) return sendJSON(res, 404, { error: 'no verified run yet — hit /api/run' });
+    const reportPath = readArtifact(REPORT_PATH);
+    if (!reportPath) return sendJSON(res, 404, { error: 'no verified run yet — hit /api/run' });
     try {
-      return sendJSON(res, 200, JSON.parse(fs.readFileSync(REPORT_PATH, 'utf8')));
+      return sendJSON(res, 200, JSON.parse(fs.readFileSync(reportPath, 'utf8')));
     } catch (err) {
       return sendJSON(res, 500, { error: `artifact unreadable: ${err.message}` });
     }
@@ -134,6 +143,8 @@ export async function handler(req, res) {
 
     try {
       if (!fs.existsSync(TEMPLATE)) {
+        // a read-only deployment cannot materialise the corpus: say so instead of crashing mid-run
+        if (!WRITABLE) throw new Error(`workspace corpus is missing at ${TEMPLATE} and this deployment is read-only; run \`npm run corpus\` before deploying`);
         send({ type: 'log', message: 'generating workspace corpus…' });
         buildWorkspace(TEMPLATE);
       }

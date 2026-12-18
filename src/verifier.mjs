@@ -52,8 +52,15 @@ function callRoute(handle, req) {
 /** Whitespace-collapsed text, so a promise wrapped across lines is still one match. */
 const flatten = (text) => text.replace(/\r/g, '').replace(/\s+/g, ' ');
 
-/** A statement is allowed when the surrounding sentence scopes it to an exempt case. */
+/** A statement is allowed when the SAME SENTENCE scopes it to an exempt case. A nearby
+ *  mention is not enough: in the pristine corpus the acme-eu signature paragraph sits
+ *  ~214 chars after a keyless promise and a grandfathered note ~204 chars after another. */
 const SCOPED = /grandfathered|net_daily|gross_instant|onboarded_at|2025-07-01|acme-eu|internal replay|batch replay|in-process/i;
+const sentenceAround = (flat, start, end) => {
+  const from = Math.max(flat.lastIndexOf('. ', start), flat.lastIndexOf('\n', start));
+  const to = flat.indexOf('. ', end);
+  return flat.slice(from < 0 ? 0 : from, to < 0 ? flat.length : to + 2);
+};
 
 const PROMISES = [
   /keyless[\s\S]{0,90}?(still\s+)?(supported|safe|continues|works)/gi,
@@ -165,7 +172,7 @@ export async function verify(workspaceDir, logger = () => {}) {
       re.lastIndex = 0;
       let m;
       while ((m = re.exec(flat)) !== null) {
-        const window = flat.slice(Math.max(0, m.index - 220), m.index + m[0].length + 220);
+        const window = sentenceAround(flat, m.index, m.index + m[0].length);
         if (SCOPED.test(window)) continue;
         promises.push(`${f.rel}: ${m[0].slice(0, 110)}`);
         break;
