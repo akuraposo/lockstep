@@ -66,7 +66,8 @@ const answer = outputText(first);
 const scored = {
   header: /X-Sig-V1/i.test(answer) && /acme-eu/i.test(answer),
   cutoff: /2025-07-01/.test(answer),
-  idempotentDelete: /NO/i.test(answer),
+  // read the answer's own field: /NO/i also matched "nothing" and "NOTE"
+  idempotentDelete: /IDEMPOTENT_DELETE\s*:\s*NO\b/i.test(answer),
   lines: plants.every((p) => new RegExp(`L${p}\\b`).test(answer)),
 };
 

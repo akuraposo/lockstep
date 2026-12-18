@@ -147,9 +147,17 @@ export async function verify(workspaceDir, logger = () => {}) {
   const pathsAt = openapi.indexOf('\npaths:');
   const pathBlock = pathsAt >= 0 ? openapi.slice(pathsAt) : '';
   const idemAt = pathBlock.indexOf('Idempotency-Key');
-  const idemSeg = idemAt >= 0 ? pathBlock.slice(idemAt, idemAt + 280) : '';
-  const paramRequired = /^\s*required:\s*true\s*$/m.test(idemSeg);
-  const documents400 = /['"]?400['"]?\s*:/.test(pathBlock) || /idempotency_key_required/.test(pathBlock);
+  // Only the Idempotency-Key parameter's own block counts: a fixed slice also saw the
+  // next parameter, so `required: true` on X-Sig-V1 or a new header passed IV07 while
+  // the key itself had been made optional.
+  const idemBlock = (() => {
+    if (idemAt < 0) return '';
+    const rest = pathBlock.slice(idemAt);
+    const next = rest.slice(1).search(/\n\s*-\s*name:/);
+    return next < 0 ? rest : rest.slice(0, next + 1);
+  })();
+  const paramRequired = /^\s*required:\s*true\s*$/m.test(idemBlock);
+  const documents400 = /400['"]?\s*:/.test(pathBlock) || /idempotency_key_required/.test(pathBlock);
   set('IV07', Boolean(idemAt >= 0 && paramRequired && documents400),
     idemAt < 0 ? 'no Idempotency-Key parameter under paths:' : `required:true=${paramRequired} 400_documented=${documents400}`);
 
@@ -181,7 +189,8 @@ export async function verify(workspaceDir, logger = () => {}) {
   }
   set('IV09', promises.length === 0, promises.length ? promises.slice(0, 4).join(' | ') : 'no surface promises keyless retries');
 
-  const KILL_V1 = /(remov|drop|retir|no longer)[\s\S]{0,60}?X-Sig-V1/gi;
+  // either order: "removed X-Sig-V1" and the natural "X-Sig-V1 has been removed"
+  const KILL_V1 = /((remov|drop|retir|no longer)[\s\S]{0,60}?X-Sig-V1|X-Sig-V1[\s\S]{0,60}?(remov|drop|retir|no longer))/gi;
   const releaseSurfaces = files.filter((f) => /^(docs\/|support\/macros\/|CHANGELOG\.md|openapi\/|sdk\/)/.test(f.rel));
   const killed = [];
   for (const f of releaseSurfaces) {

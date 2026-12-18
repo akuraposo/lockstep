@@ -37,9 +37,9 @@ function renderTelemetry(r) {
   // The tape size is an estimate; the API's own input count for the largest turn is measured.
   const biggestRequest = Math.max(0, ...(l?.turns || []).map((t) => t.usage?.input || 0));
 
-  $('#t-tape').textContent = biggestRequest
-    ? `${(biggestRequest / 1e6).toFixed(2)}M`
-    : (l?.tapeTokens ? `${(l.tapeTokens / 1e6).toFixed(2)}M` : '—');
+  // The label says "largest request", so it must be the measured count: the tape
+  // estimate would be an estimate under a measured label.
+  $('#t-tape').textContent = biggestRequest ? `${(biggestRequest / 1e6).toFixed(2)}M` : '—';
   $('#t-compact-u').textContent = l ? `${l.compactions}` : '—';
   $('#t-compact-r').textContent = b ? `${b.compactions}` : '—';
   $('#t-cache').textContent = cacheRate ? `${cacheRate.toFixed(1)}%` : '—';
