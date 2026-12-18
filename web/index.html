@@ -50,7 +50,7 @@
       <header class="lane-head">
         <h2>Retrieval lane</h2>
         <p class="lane-spec">128K window, top 24 BM25 chunks per turn, history compacted to a 1,500 token handoff after every turn.</p>
-        <p class="lane-score"><span id="score-baseline">—</span><span class="of">of 11 kept</span></p>
+        <p class="lane-score"><span id="score-baseline">—</span><span class="of">of 12 kept</span></p>
       </header>
       <ol class="turns" id="tl-baseline"></ol>
     </article>
@@ -59,7 +59,7 @@
       <header class="lane-head">
         <h2>Unbroken lane</h2>
         <p class="lane-spec">1.2M tokens in one request, chained by response id, nothing summarised, Snap gate on the release.</p>
-        <p class="lane-score"><span id="score-lockstep">—</span><span class="of">of 11 kept</span></p>
+        <p class="lane-score"><span id="score-lockstep">—</span><span class="of">of 12 kept</span></p>
       </header>
       <ol class="turns" id="tl-lockstep"></ol>
     </article>
@@ -69,7 +69,7 @@
     <h2>What the two lanes share</h2>
     <div class="method-body">
       <p>The model, the directive, the file system, the Snap gate and the verifier are the same. The only variable is how much of the repository each agent is allowed to hold.</p>
-      <p>The verifier is not a model. Seven checks import the shipped code and call it, two parse the published contract, two read every file in the corpus for text that should no longer exist. Each verdict below is printed by that code.</p>
+      <p>The verifier is not a model. Eight checks import the shipped code and call it, two parse the published contract, two read every file in the corpus for text that should no longer exist. Each verdict below is printed by that code.</p>
       <p>The verifier has eight tests of its own, including the two cases a reviewer used to break it. The gate was fed four releases, two of them deliberately broken, and blocked both.</p>
     </div>
   </section>
@@ -77,6 +77,7 @@
   <section class="matrix-wrap">
     <h2>What each check found</h2>
     <table class="matrix" id="matrix">
+      <colgroup><col class="c-id"><col class="c-assert"><col class="c-kind"><col class="c-verdict"><col class="c-verdict"></colgroup>
       <thead>
         <tr><th scope="col">check</th><th scope="col">what it asserts</th><th scope="col">measure</th><th scope="col">retrieval</th><th scope="col">unbroken</th></tr>
       </thead>

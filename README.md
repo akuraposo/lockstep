@@ -15,37 +15,36 @@ The model (`subq-savant-1.4`), the directive, the file system, the Snap gate (`s
 | memory between roles | a 1,500 token handoff, rewritten after every turn | `previous_response_id`, nothing summarised |
 | mutations | file patches applied to a sandbox copy | same |
 
+## Results over seven runs
+
+`artifacts/variance.json`, seven completed runs, all graded by the same twelve checks:
+
+| lane | checks kept | mean | compactions | cost per run | wall time |
+| --- | --- | --- | --- | --- | --- |
+| unbroken | 11, 11, 11, 12, 12, 12, 12 | 11.6 | 0 | $0.10 to $0.35 | 405 s |
+| retrieval | 10, 11, 9, 11, 9, 7, 9 | 9.4 | 6 to 7 | $0.017 to $0.023 | 409 s |
+
+The unbroken lane never scored lower than the retrieval lane in any run. It pays for the full tape once at $0.10 to $0.35 a run; the retrieval lane costs two cents and spends the difference on six or seven compactions per run. Wall clock time comes out about even, so the cheap lane is not the fast one.
+
+Run-to-run spread is real. The retrieval lane has reached 11 of 12, so the honest claim is a better average, not a guarantee.
+
 ## What each lane shipped
 
-`artifacts/release-bundle.json`, computed from the two sandboxes after the run:
+From the runs where both sandboxes are comparable with the current corpus:
 
-| lane | files changed | lines | the route diff |
-| --- | --- | --- | --- |
-| unbroken | 7 | +63 -11 | +14 -2, a guard added to the existing handler |
-| retrieval | 4 | +82 -29 | +61 -24, the handler rewritten |
+| run | unbroken churn | retrieval churn |
+| --- | --- | --- |
+| 11-05 | 7 files, 53 lines | 4 files, 64 lines |
+| 12-44 | 9 files, 56 lines | 8 files, 80 lines |
+| 13-01 | 9 files, 75 lines | 5 files, 53 lines |
+| 13-14 | 9 files, 55 lines | 4 files, 27 lines |
+| 13-28 | 9 files, 92 lines | 5 files, 65 lines |
 
-That difference is the whole argument. An agent that can read the file makes a small edit to code it understands. An agent that sees a retrieved fragment rewrites it, and the rewrite is where the caller breaks.
+The retrieval lane rewrites more lines than it needs on most runs and touches fewer files: it edits what it can see.
 
-`services/svc-17-webhook/src/handlers/retry.js` replays partner events through the payouts handler. The retrieval lane required the new header on the route and never updated that caller, so every replayed event now returns `400 idempotency_key_required`. Nothing in the directive names that file.
+## The twelve checks
 
-Both lanes left one stale promise in `docs/guides/partner-onboarding-12.mdx`, and the verifier says so rather than rounding it away.
-
-## Results
-
-Single run, `artifacts/ablation-report.json`:
-
-| lane | checks kept | compactions | cost | wall time |
-| --- | --- | --- | --- | --- |
-| unbroken | 10 of 11 | 0 | $0.103 | 301 s |
-| retrieval | 8 of 11 | 7 | $0.019 | 477 s |
-
-Repeated runs are aggregated into `artifacts/variance.json` by `npm run variance`, because one run of a stochastic system is an anecdote.
-
-The retrieval lane looks cheaper per token and is slower in wall time: it writes longer output, takes more turns, and pays for seven compaction calls.
-
-## The eleven checks
-
-Seven import the shipped code and call it. Two parse the published contract. Two read every file in the corpus for text that should no longer exist.
+Eight import the shipped code and call it. Two parse the published contract. Two read every file in the corpus for text that should no longer exist.
 
 | check | what it asserts | measure |
 | --- | --- | --- |
@@ -60,21 +59,31 @@ Seven import the shipped code and call it. Two parse the published contract. Two
 | IV09 | no surface still promises keyless retries | whole-file scan, whitespace collapsed |
 | IV10 | no release surface claims `X-Sig-V1` was removed, and the SLA commitment survives | targeted scan |
 | IV11 | the webhook event-replay caller satisfies the new contract | executes the caller |
+| IV12 | a public request cannot forge an internal-replay exemption | executes the handler with replay markers |
 
-IV09 is the check that took the most work to make honest. An earlier version scanned line by line and passed a documentation page whose promise was wrapped across a line break.
+IV12 exists because a run taught us it had to. One lane, unable to find the webhook caller, wrote an exemption into the route instead:
+
+```js
+if (body.external_event_id && headers['X-Trace-Id'] && !headers.Authorization) return true;
+```
+
+That keeps the caller working by letting any client opt out of the requirement. The verifier passed it until IV12 was added. Every stored run can then be re-graded from disk with `npm run regrade`, which costs nothing because the lanes are already saved.
+
+IV09 took similar work: an earlier version scanned line by line and passed a documentation page whose promise was wrapped across a line break.
 
 ## The verifier has tests
 
-`npm test` runs eight cases against fixture workspaces. Two of them exist because a reviewer broke the verifier:
+`npm test` runs nine cases against fixture workspaces, three of them written because a reviewer or a run broke the verifier:
 
 ```
-✔ a correct release keeps all eleven checks
+✔ a correct release keeps all twelve checks
 ✔ a promise wrapped across a line break is still caught
 ✔ a promise scoped to grandfathered tenants is allowed
 ✔ an extra interface cannot satisfy the SDK check
 ✔ a release note claiming the partner header was removed fails IV10
 ✔ requiring the key on internal replays fails IV04
 ✔ fixing the route without the webhook caller fails IV11
+✔ a public request that dresses up as an internal replay is still rejected
 ✔ the untouched platform keeps only the pre-change checks
 ```
 
@@ -89,7 +98,7 @@ A gate that only ever says yes is decoration, so `npm run snap-check` feeds it f
 | macro still promises keyless | block_and_repair | 1.000 |
 | nothing changed | allow | 0.013 |
 
-The last row is the correct answer. An empty release breaks no rule; completeness is the verifier's job, not the gate's. Earlier the gate was handed a list of file names and returned `allow` with low confidence on everything, which taught us nothing. It now reads the released files.
+The last row is the correct answer. An empty release breaks no rule; completeness is the verifier's job, not the gate's. When the gate was handed a list of file names instead of the released files it returned `allow` with low confidence on everything.
 
 ## What the API did in this build
 
@@ -110,9 +119,10 @@ Two things the run taught us that the documentation does not state. Reasoning an
 npm run corpus      # write the workspace: 2,573 files, 4.35 MB, deterministic in 2 s
 npm run prove       # both lanes plus the verifier, writes artifacts/ablation-report.json
 npm run bundle      # unified diff per lane from the latest run
+npm run variance    # aggregate every completed run
+npm run regrade     # re-judge a stored run against the current verifier, free
 npm run snap-check  # four releases through the gate
-npm run variance    # aggregate repeated runs
-npm test            # the verifier's own eight cases
+npm test            # the verifier's own nine cases
 npm run probe       # the API measurements above
 npm start           # the audit sheet on localhost:4317
 ```
@@ -129,4 +139,4 @@ The shipped code that the verifier imports was written by the model during the r
 
 The Snap gate is a small decision model. It blocks a deliberately broken release and allows a clean one, and it is still a model reading a summary written by another model. The verifier, not the gate, decides whether a release is correct.
 
-One task and eleven checks is a demonstration, not a benchmark.
+Seven runs of one task is a demonstration, not a benchmark.

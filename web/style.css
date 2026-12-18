@@ -274,6 +274,9 @@ h1 {
 .matrix-wrap h2 { margin: 0 0 20px; font-size: 15px; font-weight: 600; }
 
 .matrix { width: 100%; border-collapse: collapse; font-size: 14.5px; table-layout: fixed; }
+/* the assertion column takes the slack: ID 62 · assert auto · measure 92 · two verdicts 92 each */
+.matrix col.c-id { width: 62px; }
+.matrix col.c-kind, .matrix col.c-verdict { width: 92px; }
 .matrix th {
   text-align: left;
   padding: 0 14px 9px;
@@ -286,8 +289,8 @@ h1 {
 }
 .matrix td { padding: 11px 14px; border-bottom: 1px solid var(--rule-soft); vertical-align: top; overflow-wrap: anywhere; }
 .matrix th:first-child, .matrix td:first-child { padding-left: 0; width: 62px; font-family: var(--mono); font-size: 11.5px; color: var(--ink-faint); }
-.matrix .kind { font-family: var(--mono); font-size: 10.5px; color: var(--ink-faint); white-space: nowrap; width: 92px; }
-.matrix .verdict { font-family: var(--mono); font-size: 11.5px; width: 92px; }
+.matrix .kind { font-family: var(--mono); font-size: 11px; color: var(--ink-faint); white-space: nowrap; width: 92px; }
+.matrix .verdict { font-family: var(--mono); font-size: 11.5px; width: 92px; overflow-wrap: normal; white-space: nowrap; }
 .matrix .pass { color: var(--stamp-green); }
 .matrix .fail { color: var(--stamp-red); }
 .matrix tbody tr:hover { background: var(--paper-2); }
@@ -369,8 +372,6 @@ h1 {
 /* ── responsive ─────────────────────────────────────────── */
 
 @media (max-width: 1000px) {
-  .verdict { grid-template-columns: minmax(0, 1fr); gap: 36px; }
-  .stamp { justify-self: start; margin-top: 0; }
   .ledger dl { grid-template-columns: 1fr 1fr; row-gap: 24px; }
   .ledger .entry { padding-left: 0; border-left: 0; }
   .ledger .entry:nth-child(even) { padding-left: 20px; border-left: 1px solid var(--rule-soft); }
@@ -378,6 +379,28 @@ h1 {
   .lane { padding-right: 0; }
   .lane + .lane { padding-left: 0; border-left: 0; border-top: 1px solid var(--rule); }
   .method-body { columns: 1; }
+}
+
+@media (max-width: 760px) {
+  /* five columns cannot survive a phone: each check becomes one block */
+  .matrix thead { display: none; }
+  .matrix, .matrix tbody, .matrix tr, .matrix td { display: block; width: auto; }
+  .matrix tr { padding: 14px 0; border-bottom: 1px solid var(--rule-soft); }
+  .matrix td { border: 0; padding: 0; }
+  .matrix th:first-child, .matrix td:first-child { width: auto; font-size: 11px; }
+  .matrix td:nth-child(2) { margin-top: 3px; font-size: 15px; line-height: 1.45; }
+  .matrix td.kind { display: none; }
+  .matrix td.verdict { display: inline-block; margin-top: 8px; margin-right: 16px; width: auto; }
+  .matrix td.verdict::before { content: attr(data-label) " "; color: var(--ink-faint); font-family: var(--serif); font-size: 12px; }
+}
+
+@media (max-width: 820px) {
+  .verdict { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .stamp { justify-self: start; margin-top: 0; }
+}
+
+@media (max-width: 1000px) {
+  .verdict { column-gap: 40px; }
 }
 
 @media (max-width: 640px) {
@@ -390,5 +413,4 @@ h1 {
   .ledger dl { grid-template-columns: 1fr; }
   .ledger .entry { padding-left: 0; border-left: 0; }
   .ledger .entry:nth-child(even) { padding-left: 0; border-left: 0; }
-  .matrix th:nth-child(3), .matrix td:nth-child(3) { display: none; }
 }

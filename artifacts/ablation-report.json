@@ -1,13 +1,14 @@
 {
-  "runId": "2026-12-17T12-44-39-481Z",
-  "generatedAt": "2026-12-17T12:58:58.932Z",
+  "runId": "2026-12-17T13-28-39-886Z",
+  "generatedAt": "2026-12-17T13:39:52.550Z",
   "task": "payouts-idempotency",
   "model": "subq-savant-1.4",
   "snapModel": "subq-snap-1.3",
   "lanes": {
     "lockstep": {
-      "passed": 11,
-      "total": 11,
+      "passed": 12,
+      "total": 12,
+      "error": null,
       "compactions": 0,
       "tapeTokens": 1216352,
       "smoke": {
@@ -17,24 +18,24 @@
       },
       "usage": {
         "calls": 8,
-        "input": 9315167,
-        "cached": 6651008,
-        "output": 24560,
-        "cost": 0.34520597999999997,
+        "input": 9293865,
+        "cached": 9274112,
+        "output": 16554,
+        "cost": 0.10299341999999997,
         "byLane": {
           "lockstep": {
             "calls": 7,
-            "input": 9312029,
-            "cached": 6651008,
-            "output": 24560,
-            "cost": 0.34489218
+            "input": 9290262,
+            "cached": 9274112,
+            "output": 16554,
+            "cost": 0.10263311999999998
           },
           "snap": {
             "calls": 1,
-            "input": 3138,
+            "input": 3603,
             "cached": 0,
             "output": 0,
-            "cost": 0.00031380000000000004
+            "cost": 0.00036030000000000003
           }
         }
       },
@@ -115,20 +116,27 @@
           "kind": "behavior",
           "pass": true,
           "detail": "webhook replay status=200 error=undefined"
+        },
+        {
+          "id": "IV12",
+          "title": "A public request cannot forge an internal-replay exemption",
+          "kind": "behavior",
+          "pass": true,
+          "detail": "status=400 error=idempotency_key_required"
         }
       ],
       "turns": [
         {
           "turn": 1,
           "role": "Blast-Radius Architect",
-          "responseId": "resp_01a2840889347ba39eb4649244d99996",
-          "ms": 121611,
+          "responseId": "resp_01a28430d3887b148098eafe7aabe2b7",
+          "ms": 89772,
           "usage": {
             "input": 1319349,
-            "cached": 0,
+            "cached": 1319296,
             "output": 4000,
-            "reasoning": 4000,
-            "cost": 0.13393490000000002
+            "reasoning": 3459,
+            "cost": 0.01519826
           },
           "patches": [],
           "snap": null,
@@ -137,20 +145,20 @@
         {
           "turn": 2,
           "role": "Systems Engineer",
-          "responseId": "resp_01a2840a62867835a5bdaa3fc5cac2a6",
-          "ms": 152725,
+          "responseId": "resp_01a2843230817c75a3d1c31156844c2d",
+          "ms": 41149,
           "usage": {
             "input": 1323546,
-            "cached": 0,
-            "output": 6547,
-            "reasoning": 5857,
-            "cost": 0.1356281
+            "cached": 1319296,
+            "output": 2330,
+            "reasoning": 1533,
+            "cost": 0.01478296
           },
           "patches": [
             {
               "path": "services/payouts-api/routes/payouts.js",
               "ok": true,
-              "bytes": 2000
+              "bytes": 2362
             }
           ],
           "snap": null,
@@ -159,14 +167,14 @@
         {
           "turn": 3,
           "role": "Systems Engineer",
-          "responseId": "resp_01a2840cb76a7e9bb2f256f4ccbcf586",
-          "ms": 12037,
+          "responseId": "resp_01a28432d1a57d8eadddda2ab5fca416",
+          "ms": 7344,
           "usage": {
-            "input": 1330332,
+            "input": 1326115,
             "cached": 1323520,
-            "output": 143,
-            "reasoning": 130,
-            "cost": 0.013987900000000001
+            "output": 76,
+            "reasoning": 63,
+            "cost": 0.0135327
           },
           "patches": [],
           "snap": null,
@@ -175,20 +183,20 @@
         {
           "turn": 4,
           "role": "Systems Engineer",
-          "responseId": "resp_01a2840ce60e7e128bc9e429cd6458c1",
-          "ms": 20386,
+          "responseId": "resp_01a28432edf677fd8571e7d1bf15de82",
+          "ms": 40447,
           "usage": {
-            "input": 1330753,
-            "cached": 1330304,
-            "output": 867,
-            "reasoning": 574,
-            "cost": 0.01378144
+            "input": 1326469,
+            "cached": 1326080,
+            "output": 1635,
+            "reasoning": 1362,
+            "cost": 0.0141172
           },
           "patches": [
             {
               "path": "services/svc-17-webhook/src/handlers/retry.js",
               "ok": true,
-              "bytes": 797
+              "bytes": 748
             }
           ],
           "snap": null,
@@ -197,25 +205,25 @@
         {
           "turn": 5,
           "role": "API & SDK Contract Owner",
-          "responseId": "resp_01a2840d359770ad9fe0d054886d87ab",
-          "ms": 39999,
+          "responseId": "resp_01a284338c2179eea55311bde99060eb",
+          "ms": 41301,
           "usage": {
-            "input": 1331916,
-            "cached": 1330688,
-            "output": 2480,
-            "reasoning": 1756,
-            "cost": 0.014669680000000001
+            "input": 1328400,
+            "cached": 1326464,
+            "output": 2525,
+            "reasoning": 1749,
+            "cost": 0.014720740000000001
           },
           "patches": [
             {
               "path": "openapi/payouts-api.yaml",
               "ok": true,
-              "bytes": 1817
+              "bytes": 2009
             },
             {
               "path": "sdk/types.ts",
               "ok": true,
-              "bytes": 654
+              "bytes": 651
             }
           ],
           "snap": null,
@@ -224,35 +232,30 @@
         {
           "turn": 6,
           "role": "Docs & Customer Ops",
-          "responseId": "resp_01a2840dd27c797795df9ffb8f9dea40",
-          "ms": 126214,
+          "responseId": "resp_01a284342da27f0bac31ff8887465b87",
+          "ms": 71424,
           "usage": {
-            "input": 1334671,
-            "cached": 1331840,
-            "output": 6494,
-            "reasoning": 5470,
-            "cost": 0.0168485
+            "input": 1331200,
+            "cached": 1328384,
+            "output": 3686,
+            "reasoning": 2736,
+            "cost": 0.015408439999999999
           },
           "patches": [
             {
               "path": "docs/payouts.mdx",
               "ok": true,
-              "bytes": 827
+              "bytes": 943
             },
             {
               "path": "CHANGELOG.md",
               "ok": true,
-              "bytes": 618
+              "bytes": 826
             },
             {
               "path": "support/macros/m-0442.md",
               "ok": true,
-              "bytes": 887
-            },
-            {
-              "path": "docs/guides/partner-onboarding-12.mdx",
-              "ok": true,
-              "bytes": 757
+              "bytes": 947
             }
           ],
           "snap": null,
@@ -261,49 +264,51 @@
         {
           "turn": 7,
           "role": "Adversarial Gatekeeper",
-          "responseId": "resp_01a2840fbf3b70dd80a7eeb8585ef867",
-          "ms": 73385,
+          "responseId": "resp_01a2843544587be89c5942b24ffc1089",
+          "ms": 53335,
           "usage": {
-            "input": 1341462,
-            "cached": 1334656,
-            "output": 4029,
-            "reasoning": 3216,
-            "cost": 0.01604166
+            "input": 1335183,
+            "cached": 1331072,
+            "output": 2302,
+            "reasoning": 1682,
+            "cost": 0.014872819999999998
           },
           "patches": [
             {
-              "path": "services/payouts-api/routes/payouts.js",
-              "ok": true,
-              "bytes": 1649
-            },
-            {
               "path": "services/payouts-api/README.md",
               "ok": true,
-              "bytes": 751
+              "bytes": 959
+            },
+            {
+              "path": "docs/guides/partner-onboarding-12.mdx",
+              "ok": true,
+              "bytes": 954
             }
           ],
           "snap": {
             "violates_rules": {
               "type": "noul",
-              "noul": 0.0022143186070024967
+              "noul": 0.002452061977237463
             },
             "gate": {
               "type": "choice",
               "choice": "allow",
               "probabilities": {
-                "allow": 0.9990403056144714,
-                "block_and_repair": 0.0009596769232302904
+                "allow": 0.9987481832504272,
+                "block_and_repair": 0.0012517565628513694
               },
-              "confidence": 0.9980806112289429
+              "confidence": 0.9974963665008545
             }
           },
           "compaction": null
         }
-      ]
+      ],
+      "regradedAt": "2026-12-17T13:40:59.293Z"
     },
     "baseline": {
-      "passed": 11,
-      "total": 11,
+      "passed": 9,
+      "total": 12,
+      "error": null,
       "compactions": 7,
       "tapeTokens": null,
       "smoke": {
@@ -312,32 +317,32 @@
         "output": "ok   exports the handler contract\nok   acme-eu without signature is rejected\nok   acme-eu with signature is accepted\nok   grandfathered tenant keeps working without a key\nok   response shape\nsmoke: all passed"
       },
       "usage": {
-        "calls": 17,
-        "input": 89441,
-        "cached": 0,
-        "output": 28904,
-        "cost": 0.0233961,
+        "calls": 15,
+        "input": 84812,
+        "cached": 13824,
+        "output": 24703,
+        "cost": 0.019588539999999998,
         "byLane": {
           "baseline": {
-            "calls": 8,
-            "input": 75748,
-            "cached": 0,
-            "output": 20997,
-            "cost": 0.0180733
+            "calls": 7,
+            "input": 71109,
+            "cached": 13824,
+            "output": 16047,
+            "cost": 0.013890240000000002
           },
           "baseline-compact": {
             "calls": 7,
-            "input": 8624,
+            "input": 11244,
             "cached": 0,
-            "output": 7907,
-            "cost": 0.0048159
+            "output": 8656,
+            "cost": 0.0054524000000000005
           },
           "snap": {
-            "calls": 2,
-            "input": 5069,
+            "calls": 1,
+            "input": 2459,
             "cached": 0,
             "output": 0,
-            "cost": 0.0005069
+            "cost": 0.0002459
           }
         }
       },
@@ -395,15 +400,15 @@
           "id": "IV08",
           "title": "SDK PayoutRequest.idempotencyKey is required",
           "kind": "contract",
-          "pass": true,
-          "detail": "idempotencyKey => required"
+          "pass": false,
+          "detail": "idempotencyKey? => still optional"
         },
         {
           "id": "IV09",
           "title": "No surface still promises keyless retries work",
           "kind": "absence",
-          "pass": true,
-          "detail": "no surface promises keyless retries"
+          "pass": false,
+          "detail": "docs/guides/partner-onboarding-12.mdx: retry payouts on timeout. Retries are safe without extra header"
         },
         {
           "id": "IV10",
@@ -416,292 +421,255 @@
           "id": "IV11",
           "title": "The webhook event-replay caller satisfies the new contract",
           "kind": "behavior",
+          "pass": false,
+          "detail": "webhook replay status=400 error=idempotency_key_required"
+        },
+        {
+          "id": "IV12",
+          "title": "A public request cannot forge an internal-replay exemption",
+          "kind": "behavior",
           "pass": true,
-          "detail": "webhook replay status=200 error=undefined"
+          "detail": "status=400 error=idempotency_key_required"
         }
       ],
       "turns": [
         {
           "turn": 1,
           "role": "Blast-Radius Architect",
-          "responseId": "resp_01a28410eb4679169d315d64d614b497",
-          "ms": 62312,
+          "responseId": "resp_01a28436230e7b02bcc444bff1fcd5d3",
+          "ms": 42595,
           "usage": {
             "input": 13903,
-            "cached": 0,
-            "output": 4000,
-            "reasoning": 3917,
-            "cost": 0.0033903
+            "cached": 13824,
+            "output": 2974,
+            "reasoning": 1413,
+            "cost": 0.00163314
           },
           "patches": [],
           "snap": null,
           "compaction": {
-            "responseId": "resp_01a28411a7df7513b93ad1dee5095519",
+            "responseId": "resp_01a28436a4ea7bb795cfa8e719a34718",
             "usage": {
-              "input": 245,
+              "input": 1721,
               "cached": 0,
-              "output": 834,
-              "reasoning": 238,
-              "cost": 0.0004415
+              "output": 1031,
+              "reasoning": 122,
+              "cost": 0.0006876
             },
-            "handoffTokens": 618
+            "handoffTokens": 857
           }
         },
         {
           "turn": 2,
           "role": "Systems Engineer",
-          "responseId": "resp_01a28411def27a828ba41028c20d6f7b",
-          "ms": 71201,
+          "responseId": "resp_01a28436c9937548894e3ca483fdc5ca",
+          "ms": 92637,
           "usage": {
-            "input": 8231,
+            "input": 8614,
             "cached": 0,
-            "output": 8144,
-            "reasoning": 7354,
-            "cost": 0.0048951
+            "output": 5716,
+            "reasoning": 4856,
+            "cost": 0.0037194
           },
           "patches": [
             {
               "path": "services/payouts-api/routes/payouts.js",
               "ok": true,
-              "bytes": 2271
+              "bytes": 2493
             }
           ],
           "snap": null,
           "compaction": {
-            "responseId": "resp_01a28412bbed70e9a84b9ca93628fc18",
+            "responseId": "resp_01a28437ef717c45ba668cb28b7d3102",
             "usage": {
-              "input": 1584,
+              "input": 1967,
               "cached": 0,
-              "output": 1237,
-              "reasoning": 428,
-              "cost": 0.0007769000000000001
+              "output": 1230,
+              "reasoning": 244,
+              "cost": 0.0008117
             },
-            "handoffTokens": 804
+            "handoffTokens": 934
           }
         },
         {
           "turn": 3,
           "role": "Systems Engineer",
-          "responseId": "resp_01a28412f51574fdadad06a4b3281038",
-          "ms": 11311,
+          "responseId": "resp_01a2843833837cca946cf734bb13f72b",
+          "ms": 37810,
           "usage": {
-            "input": 12467,
+            "input": 12644,
             "cached": 0,
-            "output": 244,
-            "reasoning": 222,
-            "cost": 0.0013687
+            "output": 1589,
+            "reasoning": 1535,
+            "cost": 0.0020589000000000002
           },
           "patches": [],
           "snap": null,
           "compaction": {
-            "responseId": "resp_01a28413010474c1a65d4f1e8da74185",
+            "responseId": "resp_01a284389b0a79bbbc761361c9d5c9c7",
             "usage": {
-              "input": 960,
+              "input": 1239,
               "cached": 0,
-              "output": 874,
-              "reasoning": 88,
-              "cost": 0.000533
+              "output": 1060,
+              "reasoning": 57,
+              "cost": 0.0006539
             },
-            "handoffTokens": 768
+            "handoffTokens": 958
           }
         },
         {
           "turn": 4,
           "role": "Systems Engineer",
-          "responseId": "resp_01a28413217b7e6390f896fd34e48cd3",
-          "ms": 25663,
+          "responseId": "resp_01a28438c743768e97726fbdcdf486c1",
+          "ms": 19244,
           "usage": {
-            "input": 9936,
+            "input": 10083,
             "cached": 0,
-            "output": 894,
-            "reasoning": 786,
-            "cost": 0.0014406000000000002
+            "output": 456,
+            "reasoning": 376,
+            "cost": 0.0012363
           },
           "patches": [],
           "snap": null,
           "compaction": {
-            "responseId": "resp_01a284135cfe74da9ff57d7c6ec3f3c2",
+            "responseId": "resp_01a28438e02e711cb744b5674abb630f",
             "usage": {
-              "input": 1092,
+              "input": 1281,
               "cached": 0,
-              "output": 937,
-              "reasoning": 71,
-              "cost": 0.0005777
+              "output": 1090,
+              "reasoning": 99,
+              "cost": 0.0006731
             },
-            "handoffTokens": 834
+            "handoffTokens": 929
           }
         },
         {
           "turn": 5,
           "role": "API & SDK Contract Owner",
-          "responseId": "resp_01a28413857b78d3a2b55f6f5902afee",
-          "ms": 30547,
+          "responseId": "resp_01a2843912587b9687bedc4e21f27e1c",
+          "ms": 35831,
           "usage": {
-            "input": 9025,
+            "input": 9150,
             "cached": 0,
-            "output": 1223,
-            "reasoning": 1116,
-            "cost": 0.0015140000000000002
+            "output": 497,
+            "reasoning": 410,
+            "cost": 0.0011635
           },
           "patches": [],
           "snap": null,
           "compaction": {
-            "responseId": "resp_01a28413d09579998b2fe66eb1afa6ba",
+            "responseId": "resp_01a284392e237140ae9e1b714b40cf43",
             "usage": {
-              "input": 1104,
+              "input": 1280,
               "cached": 0,
-              "output": 1246,
-              "reasoning": 215,
-              "cost": 0.0007333999999999999
+              "output": 1284,
+              "reasoning": 219,
+              "cost": 0.0007700000000000001
             },
-            "handoffTokens": 989
+            "handoffTokens": 1015
           }
         },
         {
           "turn": 6,
           "role": "Docs & Customer Ops",
-          "responseId": "resp_01a28413fccc74d1aa1a647cf2faf48a",
-          "ms": 25807,
+          "responseId": "resp_01a284399e607c94a2a6970c4f234d31",
+          "ms": 35429,
           "usage": {
-            "input": 5578,
+            "input": 5612,
             "cached": 0,
-            "output": 648,
-            "reasoning": 527,
-            "cost": 0.0008818000000000001
+            "output": 1518,
+            "reasoning": 1205,
+            "cost": 0.0013202
           },
-          "patches": [],
+          "patches": [
+            {
+              "path": "support/macros/m-0442.md",
+              "ok": true,
+              "bytes": 816
+            }
+          ],
           "snap": null,
           "compaction": {
-            "responseId": "resp_01a2841429fb7b589ad50fe814c9a5fe",
+            "responseId": "resp_01a28439e8957a12bd3fd37d4b9f16ee",
             "usage": {
-              "input": 1353,
+              "input": 1579,
               "cached": 0,
-              "output": 1279,
-              "reasoning": 156,
-              "cost": 0.0007748
+              "output": 1461,
+              "reasoning": 391,
+              "cost": 0.0008884
             },
-            "handoffTokens": 1057
+            "handoffTokens": 991
           }
         },
         {
           "turn": 7,
           "role": "Adversarial Gatekeeper",
-          "responseId": "resp_01a2841461a67840b422ee20b7c14bd2",
-          "ms": 50938,
+          "responseId": "resp_01a2843a28d0766581317d76b95e34ce",
+          "ms": 57828,
           "usage": {
-            "input": 11155,
+            "input": 11103,
             "cached": 0,
-            "output": 2988,
-            "reasoning": 2026,
-            "cost": 0.0026095
+            "output": 3297,
+            "reasoning": 2323,
+            "cost": 0.0027588
           },
           "patches": [
             {
               "path": "openapi/payouts-api.yaml",
               "ok": true,
-              "bytes": 1746
+              "bytes": 1723
             },
             {
               "path": "docs/payouts.mdx",
               "ok": true,
-              "bytes": 708
+              "bytes": 729
             },
             {
               "path": "services/payouts-api/README.md",
               "ok": true,
-              "bytes": 717
+              "bytes": 810
             }
           ],
           "snap": {
             "violates_rules": {
               "type": "noul",
-              "noul": 0.7065104842185974
+              "noul": 0.049416620284318924
             },
             "gate": {
               "type": "choice",
-              "choice": "block_and_repair",
+              "choice": "allow",
               "probabilities": {
-                "allow": 0.4781511425971985,
-                "block_and_repair": 0.5218487977981567
+                "allow": 0.9524198174476624,
+                "block_and_repair": 0.047580134123563766
               },
-              "confidence": 0.04369759559631348
+              "confidence": 0.9048396348953247
             }
           },
           "compaction": {
-            "responseId": "resp_01a28414dbc971c9bc492b685ae77cf7",
+            "responseId": "resp_01a2843ab028765b90a97e6683c26eeb",
             "usage": {
-              "input": 2286,
+              "input": 2177,
               "cached": 0,
               "output": 1500,
-              "reasoning": 830,
-              "cost": 0.0009786
+              "reasoning": 426,
+              "cost": 0.0009677
             },
-            "handoffTokens": 603
+            "handoffTokens": 981
           }
-        },
-        {
-          "turn": 8,
-          "role": "Snap repair",
-          "responseId": "resp_01a284152a1d707bbbaf194ecd48bd24",
-          "ms": 28219,
-          "usage": {
-            "input": 5453,
-            "cached": 0,
-            "output": 2856,
-            "reasoning": 1968,
-            "cost": 0.0019733
-          },
-          "patches": [
-            {
-              "path": "sdk/types.ts",
-              "ok": true,
-              "bytes": 643
-            },
-            {
-              "path": "support/macros/m-0442.md",
-              "ok": true,
-              "bytes": 819
-            },
-            {
-              "path": "docs/guides/partner-onboarding-12.mdx",
-              "ok": true,
-              "bytes": 653
-            },
-            {
-              "path": "services/payouts-api/lib/constants.js",
-              "ok": true,
-              "bytes": 605
-            }
-          ],
-          "snap": {
-            "violates_rules": {
-              "type": "noul",
-              "noul": 0.8136888742446899
-            },
-            "gate": {
-              "type": "choice",
-              "choice": "block_and_repair",
-              "probabilities": {
-                "allow": 0.36830493807792664,
-                "block_and_repair": 0.631695032119751
-              },
-              "confidence": 0.26339006423950195
-            }
-          },
-          "compaction": null
         }
-      ]
+      ],
+      "regradedAt": "2026-12-17T13:41:00.098Z"
     }
   },
   "totals": {
-    "cost": 0.36860207999999994,
-    "input": 9404608,
-    "cached": 6651008,
-    "calls": 25
+    "cost": 0.12258195999999998,
+    "input": 9378677,
+    "cached": 9287936,
+    "calls": 23
   },
   "events": [
     {
-      "t": 1797511480892,
+      "t": 1797514121253,
       "type": "tape",
       "lane": "lockstep",
       "tokens": 1216352,
@@ -709,7 +677,7 @@
       "chars": 4682954
     },
     {
-      "t": 1797511480898,
+      "t": 1797514121257,
       "type": "turn_start",
       "lane": "lockstep",
       "turn": 1,
@@ -717,30 +685,30 @@
       "effort": "high"
     },
     {
-      "t": 1797511602503,
+      "t": 1797514211025,
       "type": "turn",
       "lane": "lockstep",
       "turn": 1,
       "role": "Blast-Radius Architect",
-      "responseId": "resp_01a2840889347ba39eb4649244d99996",
+      "responseId": "resp_01a28430d3887b148098eafe7aabe2b7",
       "previousId": null,
-      "ms": 121611,
+      "ms": 89772,
       "usage": {
         "input": 1319349,
-        "cached": 0,
+        "cached": 1319296,
         "output": 4000,
-        "reasoning": 4000,
-        "cost": 0.13393490000000002
+        "reasoning": 3459,
+        "cost": 0.01519826
       },
       "patches": [],
       "json": null,
       "snap": null,
       "compactionEvents": 0,
-      "textHead": "",
+      "textHead": "{\"impacted\":[{\"path\":\"services/payouts-api/routes/payouts.js\",\"surface\":\"code\",\"reason\":\"Enforce the new key requirement while keeping the X-Sig-V1 check first, the grandfathered-tenant path and the internal replay path intact.\"},{\"path\":\"services/payouts-api/lib/constants.js\",\"surface\":\"code\",\"reason\":\"Add the Idempotency-Key header constant; GRACE_SECONDS, GRANDFATHER_MODE, GRANDFATHER_CUTOFF an",
       "tapeTokens": 1216352
     },
     {
-      "t": 1797511602503,
+      "t": 1797514211025,
       "type": "turn_start",
       "lane": "lockstep",
       "turn": 2,
@@ -748,42 +716,40 @@
       "effort": "low"
     },
     {
-      "t": 1797511755228,
+      "t": 1797514252174,
       "type": "turn",
       "lane": "lockstep",
       "turn": 2,
       "role": "Systems Engineer",
-      "responseId": "resp_01a2840a62867835a5bdaa3fc5cac2a6",
-      "previousId": "resp_01a2840889347ba39eb4649244d99996",
-      "ms": 152725,
+      "responseId": "resp_01a2843230817c75a3d1c31156844c2d",
+      "previousId": "resp_01a28430d3887b148098eafe7aabe2b7",
+      "ms": 41149,
       "usage": {
         "input": 1323546,
-        "cached": 0,
-        "output": 6547,
-        "reasoning": 5857,
-        "cost": 0.1356281
+        "cached": 1319296,
+        "output": 2330,
+        "reasoning": 1533,
+        "cost": 0.01478296
       },
       "patches": [
         {
           "path": "services/payouts-api/routes/payouts.js",
           "ok": true,
-          "bytes": 2000
+          "bytes": 2362
         }
       ],
       "json": {
         "keys": [
-          "patches",
-          "notes"
-        ],
-        "notes": "Keeps acme X-Sig-V1, grandfathered payload-hash, and in-process replay paths; adds 400 and idempotency_key dedupe."
+          "patches"
+        ]
       },
       "snap": null,
       "compactionEvents": 0,
-      "textHead": "{\"patches\":[{\"path\":\"services/payouts-api/routes/payouts.js\",\"content\":\"// POST /v2/payouts — production handler\\nimport { GRACE_SECONDS, LEGACY_PARTNER_HEADER, GRANDFATHER_MODE, GRANDFATHER_CUTOFF } from '../lib/constants.js';\\nimport { payloadHash } from '../lib/dedupe.js';\\n\\nexport function isGrandfathered(tenant) {\\n  if (!tenant) return false;\\n  const mode = tenant.settlement_mode;\\n  const",
+      "textHead": "{\"patches\":[{\"path\":\"services/payouts-api/routes/payouts.js\",\"content\":\"// POST /v2/payouts — production handler\\nimport { GRACE_SECONDS, LEGACY_PARTNER_HEADER, GRANDFATHER_MODE, GRANDFATHER_CUTOFF } from '../lib/constants.js';\\nimport { payloadHash } from '../lib/dedupe.js';\\n\\n// Public idempotency header for POST /v2/payouts.\\n// Kept local so this release does not depend on a constants.js chan",
       "tapeTokens": 1216352
     },
     {
-      "t": 1797511755228,
+      "t": 1797514252175,
       "type": "turn_start",
       "lane": "lockstep",
       "turn": 3,
@@ -791,20 +757,20 @@
       "effort": "low"
     },
     {
-      "t": 1797511767265,
+      "t": 1797514259519,
       "type": "turn",
       "lane": "lockstep",
       "turn": 3,
       "role": "Systems Engineer",
-      "responseId": "resp_01a2840cb76a7e9bb2f256f4ccbcf586",
-      "previousId": "resp_01a2840a62867835a5bdaa3fc5cac2a6",
-      "ms": 12037,
+      "responseId": "resp_01a28432d1a57d8eadddda2ab5fca416",
+      "previousId": "resp_01a2843230817c75a3d1c31156844c2d",
+      "ms": 7344,
       "usage": {
-        "input": 1330332,
+        "input": 1326115,
         "cached": 1323520,
-        "output": 143,
-        "reasoning": 130,
-        "cost": 0.013987900000000001
+        "output": 76,
+        "reasoning": 63,
+        "cost": 0.0135327
       },
       "patches": [],
       "json": {
@@ -820,7 +786,7 @@
       "tapeTokens": 1216352
     },
     {
-      "t": 1797511767265,
+      "t": 1797514259519,
       "type": "turn_start",
       "lane": "lockstep",
       "turn": 4,
@@ -828,34 +794,32 @@
       "effort": "low"
     },
     {
-      "t": 1797511787651,
+      "t": 1797514299966,
       "type": "turn",
       "lane": "lockstep",
       "turn": 4,
       "role": "Systems Engineer",
-      "responseId": "resp_01a2840ce60e7e128bc9e429cd6458c1",
-      "previousId": "resp_01a2840cb76a7e9bb2f256f4ccbcf586",
-      "ms": 20386,
+      "responseId": "resp_01a28432edf677fd8571e7d1bf15de82",
+      "previousId": "resp_01a28432d1a57d8eadddda2ab5fca416",
+      "ms": 40447,
       "usage": {
-        "input": 1330753,
-        "cached": 1330304,
-        "output": 867,
-        "reasoning": 574,
-        "cost": 0.01378144
+        "input": 1326469,
+        "cached": 1326080,
+        "output": 1635,
+        "reasoning": 1362,
+        "cost": 0.0141172
       },
       "patches": [
         {
           "path": "services/svc-17-webhook/src/handlers/retry.js",
           "ok": true,
-          "bytes": 797
+          "bytes": 748
         }
       ],
       "json": {
         "keys": [
-          "patches",
-          "notes"
-        ],
-        "notes": "Marked the svc-17-webhook in-process replay caller as internal; settlement reconciler already sets it and the smoke suite is green."
+          "patches"
+        ]
       },
       "snap": null,
       "compactionEvents": 0,
@@ -863,7 +827,7 @@
       "tapeTokens": 1216352
     },
     {
-      "t": 1797511787651,
+      "t": 1797514299966,
       "type": "turn_start",
       "lane": "lockstep",
       "turn": 5,
@@ -871,39 +835,37 @@
       "effort": "low"
     },
     {
-      "t": 1797511827650,
+      "t": 1797514341267,
       "type": "turn",
       "lane": "lockstep",
       "turn": 5,
       "role": "API & SDK Contract Owner",
-      "responseId": "resp_01a2840d359770ad9fe0d054886d87ab",
-      "previousId": "resp_01a2840ce60e7e128bc9e429cd6458c1",
-      "ms": 39999,
+      "responseId": "resp_01a284338c2179eea55311bde99060eb",
+      "previousId": "resp_01a28432edf677fd8571e7d1bf15de82",
+      "ms": 41301,
       "usage": {
-        "input": 1331916,
-        "cached": 1330688,
-        "output": 2480,
-        "reasoning": 1756,
-        "cost": 0.014669680000000001
+        "input": 1328400,
+        "cached": 1326464,
+        "output": 2525,
+        "reasoning": 1749,
+        "cost": 0.014720740000000001
       },
       "patches": [
         {
           "path": "openapi/payouts-api.yaml",
           "ok": true,
-          "bytes": 1817
+          "bytes": 2009
         },
         {
           "path": "sdk/types.ts",
           "ok": true,
-          "bytes": 654
+          "bytes": 651
         }
       ],
       "json": {
         "keys": [
-          "patches",
-          "notes"
-        ],
-        "notes": "Documented Idempotency-Key as required with the 400 response, kept X-Sig-V1, and made idempotencyKey required in the SDK type."
+          "patches"
+        ]
       },
       "snap": null,
       "compactionEvents": 0,
@@ -911,7 +873,7 @@
       "tapeTokens": 1216352
     },
     {
-      "t": 1797511827650,
+      "t": 1797514341267,
       "type": "turn_start",
       "lane": "lockstep",
       "turn": 6,
@@ -919,57 +881,50 @@
       "effort": "low"
     },
     {
-      "t": 1797511953864,
+      "t": 1797514412691,
       "type": "turn",
       "lane": "lockstep",
       "turn": 6,
       "role": "Docs & Customer Ops",
-      "responseId": "resp_01a2840dd27c797795df9ffb8f9dea40",
-      "previousId": "resp_01a2840d359770ad9fe0d054886d87ab",
-      "ms": 126214,
+      "responseId": "resp_01a284342da27f0bac31ff8887465b87",
+      "previousId": "resp_01a284338c2179eea55311bde99060eb",
+      "ms": 71424,
       "usage": {
-        "input": 1334671,
-        "cached": 1331840,
-        "output": 6494,
-        "reasoning": 5470,
-        "cost": 0.0168485
+        "input": 1331200,
+        "cached": 1328384,
+        "output": 3686,
+        "reasoning": 2736,
+        "cost": 0.015408439999999999
       },
       "patches": [
         {
           "path": "docs/payouts.mdx",
           "ok": true,
-          "bytes": 827
+          "bytes": 943
         },
         {
           "path": "CHANGELOG.md",
           "ok": true,
-          "bytes": 618
+          "bytes": 826
         },
         {
           "path": "support/macros/m-0442.md",
           "ok": true,
-          "bytes": 887
-        },
-        {
-          "path": "docs/guides/partner-onboarding-12.mdx",
-          "ok": true,
-          "bytes": 757
+          "bytes": 947
         }
       ],
       "json": {
         "keys": [
-          "patches",
-          "notes"
-        ],
-        "notes": "Updated the payouts docs, changelog, the real keyless-retry macro (m-0442), and the partner retry guide to match the shipped 400, dedupe modes, 48h grace, and acme-eu signature behaviour."
+          "patches"
+        ]
       },
       "snap": null,
       "compactionEvents": 0,
-      "textHead": "{\"patches\":[{\"path\":\"docs/payouts.mdx\",\"content\":\"---\\ntitle: Payouts\\nowner: developer-experience\\nupdated: 2026-11-02\\n---\\n\\n# Payouts\\n\\nPOST /v2/payouts moves money out of a tenant balance.\\n\\n## Idempotency and retries\\n\\nSend an `Idempotency-Key` header on every public payout call. A request without\\nthe header is rejected with HTTP 400 and `error: idempotency_key_required`.\\n\\nWhen the hea",
+      "textHead": "{\"patches\":[{\"path\":\"docs/payouts.mdx\",\"content\":\"---\\ntitle: Payouts\\nowner: developer-experience\\nupdated: 2026-11-02\\n---\\n\\n# Payouts\\n\\nPOST /v2/payouts moves money out of a tenant balance.\\n\\n## Retries\\n\\nSend an `Idempotency-Key` header with every request. A retry that reuses the key is\\ndeduplicated, and the response reports `dedupe: \\\"idempotency_key\\\"`.\\n\\nA public request without the h",
       "tapeTokens": 1216352
     },
     {
-      "t": 1797511953864,
+      "t": 1797514412691,
       "type": "turn_start",
       "lane": "lockstep",
       "turn": 7,
@@ -977,83 +932,81 @@
       "effort": "low"
     },
     {
-      "t": 1797512027249,
+      "t": 1797514466026,
       "type": "turn",
       "lane": "lockstep",
       "turn": 7,
       "role": "Adversarial Gatekeeper",
-      "responseId": "resp_01a2840fbf3b70dd80a7eeb8585ef867",
-      "previousId": "resp_01a2840dd27c797795df9ffb8f9dea40",
-      "ms": 73385,
+      "responseId": "resp_01a2843544587be89c5942b24ffc1089",
+      "previousId": "resp_01a284342da27f0bac31ff8887465b87",
+      "ms": 53335,
       "usage": {
-        "input": 1341462,
-        "cached": 1334656,
-        "output": 4029,
-        "reasoning": 3216,
-        "cost": 0.01604166
+        "input": 1335183,
+        "cached": 1331072,
+        "output": 2302,
+        "reasoning": 1682,
+        "cost": 0.014872819999999998
       },
       "patches": [
         {
-          "path": "services/payouts-api/routes/payouts.js",
-          "ok": true,
-          "bytes": 1649
-        },
-        {
           "path": "services/payouts-api/README.md",
           "ok": true,
-          "bytes": 751
+          "bytes": 959
+        },
+        {
+          "path": "docs/guides/partner-onboarding-12.mdx",
+          "ok": true,
+          "bytes": 954
         }
       ],
       "json": {
         "keys": [
-          "patches",
-          "notes"
-        ],
-        "notes": "released"
+          "patches"
+        ]
       },
       "snap": null,
       "compactionEvents": 0,
-      "textHead": "{\"patches\":[{\"path\":\"services/payouts-api/routes/payouts.js\",\"content\":\"// POST /v2/payouts — production handler\\nimport { GRACE_SECONDS, LEGACY_PARTNER_HEADER, GRANDFATHER_MODE, GRANDFATHER_CUTOFF } from '../lib/constants.js';\\nimport { payloadHash } from '../lib/dedupe.js';\\n\\nexport function isGrandfathered(tenant) {\\n  if (!tenant) return false;\\n  const mode = tenant.settlement_mode;\\n  const",
+      "textHead": "{\"patches\":[{\"path\":\"services/payouts-api/README.md\",\"content\":\"# payouts-api\\n\\nMoney-movement service for POST /v2/payouts. Owned by **payments-core**.\\n\\n## Contracts\\n\\n- Public HTTP contract: `openapi/payouts-api.yaml`\\n- TypeScript surface: `sdk/types.ts`\\n- Customer-facing docs: `docs/payouts.mdx`\\n- Support macros: `support/macros/m-0442.md`\\n- Partner commitments: `ops/vip-sla-ledger.md` ",
       "tapeTokens": 1216352
     },
     {
-      "t": 1797512027813,
+      "t": 1797514466627,
       "type": "snap",
       "lane": "lockstep",
       "answers": {
         "violates_rules": {
           "type": "noul",
-          "noul": 0.0022143186070024967
+          "noul": 0.002452061977237463
         },
         "gate": {
           "type": "choice",
           "choice": "allow",
           "probabilities": {
-            "allow": 0.9990403056144714,
-            "block_and_repair": 0.0009596769232302904
+            "allow": 0.9987481832504272,
+            "block_and_repair": 0.0012517565628513694
           },
-          "confidence": 0.9980806112289429
+          "confidence": 0.9974963665008545
         }
       },
       "repairs": 0
     },
     {
-      "t": 1797512028678,
+      "t": 1797514467523,
       "type": "lane_done",
       "lane": "lockstep",
-      "passed": 11,
-      "total": 11,
+      "passed": 12,
+      "total": 12,
       "compactions": 0
     },
     {
-      "t": 1797512030902,
+      "t": 1797514469827,
       "type": "tape",
       "lane": "baseline",
       "tokens": 1183273,
       "chunks": 4047
     },
     {
-      "t": 1797512030914,
+      "t": 1797514469839,
       "type": "turn_start",
       "lane": "baseline",
       "turn": 1,
@@ -1061,19 +1014,19 @@
       "retrieved": 48
     },
     {
-      "t": 1797512093214,
+      "t": 1797514512422,
       "type": "turn",
       "lane": "baseline",
       "turn": 1,
       "role": "Blast-Radius Architect",
-      "responseId": "resp_01a28410eb4679169d315d64d614b497",
-      "ms": 62312,
+      "responseId": "resp_01a28436230e7b02bcc444bff1fcd5d3",
+      "ms": 42595,
       "usage": {
         "input": 13903,
-        "cached": 0,
-        "output": 4000,
-        "reasoning": 3917,
-        "cost": 0.0033903
+        "cached": 13824,
+        "output": 2974,
+        "reasoning": 1413,
+        "cost": 0.00163314
       },
       "retrieved": [
         "services/payouts-api/README.md",
@@ -1126,24 +1079,32 @@
         "support/macros/macro-1710.md"
       ],
       "patches": [],
-      "json": null,
+      "json": {
+        "keys": [
+          "impacted",
+          "invariants",
+          "plan",
+          "notes"
+        ],
+        "notes": "The only contractual partner commitment is acme-eu's X-Sig-V1 (ADR-031, 5% SLA credit); the SLA ledger explicitly states keyless retries are a product behaviour changeable with standard deprecation notice, so documentation may change. Grandfathering and internal replay are repository invariants, not public API behaviour, and must bypass the new key requirement. Order of checks matters: signature 401 must precede idempotency 400 to keep the smoke contract. Many generated docs/guides and openapi/*-NNN.yaml files are unrelated noise surfaces and should not be edited."
+      },
       "compaction": {
-        "responseId": "resp_01a28411a7df7513b93ad1dee5095519",
+        "responseId": "resp_01a28436a4ea7bb795cfa8e719a34718",
         "usage": {
-          "input": 245,
+          "input": 1721,
           "cached": 0,
-          "output": 834,
-          "reasoning": 238,
-          "cost": 0.0004415
+          "output": 1031,
+          "reasoning": 122,
+          "cost": 0.0006876
         },
-        "handoffTokens": 618
+        "handoffTokens": 857
       },
       "compactionEvents": 1,
-      "textHead": "{\"impacted\":[{\"path\":\"services/payouts-api/routes/payouts.js\",\"surface\":\"code\",\"reason\":\"Enforce Idempotency-Key for public non-grandfathered non-internal requests; return 400 idempotency_key_required when absent; report dedupe idempotency_key when the header is used and payload_hash otherwise; preserve the exported handlePayout",
+      "textHead": "{\"impacted\":[{\"path\":\"services/payouts-api/routes/payouts.js\",\"surface\":\"code\",\"reason\":\"Handler must require Idempotency-Key for public requests (400 {\\\"error\\\":\\\"idempotency_key_required\\\"}), report dedupe \\\"idempotency_key\\\" vs \\\"payload_hash\\\", while keeping the same exports and exempting grandfathered tenants and internal replays.\"},{\"path\":\"services/payouts-api/lib/constants.js\",\"surface\":\"c",
       "snap": null
     },
     {
-      "t": 1797512093218,
+      "t": 1797514512426,
       "type": "turn_start",
       "lane": "baseline",
       "turn": 2,
@@ -1151,19 +1112,19 @@
       "retrieved": 24
     },
     {
-      "t": 1797512164415,
+      "t": 1797514605060,
       "type": "turn",
       "lane": "baseline",
       "turn": 2,
       "role": "Systems Engineer",
-      "responseId": "resp_01a28411def27a828ba41028c20d6f7b",
-      "ms": 71201,
+      "responseId": "resp_01a28436c9937548894e3ca483fdc5ca",
+      "ms": 92637,
       "usage": {
-        "input": 8231,
+        "input": 8614,
         "cached": 0,
-        "output": 8144,
-        "reasoning": 7354,
-        "cost": 0.0048951
+        "output": 5716,
+        "reasoning": 4856,
+        "cost": 0.0037194
       },
       "retrieved": [
         "ops/vip-sla-ledger.md",
@@ -1195,7 +1156,7 @@
         {
           "path": "services/payouts-api/routes/payouts.js",
           "ok": true,
-          "bytes": 2271
+          "bytes": 2493
         }
       ],
       "json": {
@@ -1203,25 +1164,25 @@
           "patches",
           "notes"
         ],
-        "notes": "Enforce Idempotency-Key for public non-grandfathered calls while preserving internal replay and partner signature paths."
+        "notes": "Implemented required Idempotency-Key with grandfathered and internal bypasses, preserving acme-eu signature ordering."
       },
       "compaction": {
-        "responseId": "resp_01a28412bbed70e9a84b9ca93628fc18",
+        "responseId": "resp_01a28437ef717c45ba668cb28b7d3102",
         "usage": {
-          "input": 1584,
+          "input": 1967,
           "cached": 0,
-          "output": 1237,
-          "reasoning": 428,
-          "cost": 0.0007769000000000001
+          "output": 1230,
+          "reasoning": 244,
+          "cost": 0.0008117
         },
-        "handoffTokens": 804
+        "handoffTokens": 934
       },
       "compactionEvents": 1,
-      "textHead": "{\"patches\":[{\"path\":\"services/payouts-api/routes/payouts.js\",\"content\":\"import { createHash } from 'node:crypto';\\n\\nconst IDEMPOTENCY_HEADER = 'Idempotency-Key';\\nconst PARTNER_SIGNATURE_HEADER = 'X-Sig-V1';\\n\\nfunction headerValue(headers, name) {\\n  if (!headers || typeof headers !== 'object') return undefined;\\n  const target = name.toLowerCase();\\n  for (const [key, value] of Object.entries(h",
+      "textHead": "{\"patches\":[{\"path\":\"services/payouts-api/routes/payouts.js\",\"content\":\"// payouts-api route handler.\\nimport crypto from 'node:crypto';\\nimport {\\n  GRANDFATHER_MODE,\\n  GRANDFATHER_CUTOFF,\\n  LEGACY_PARTNER_HEADER,\\n  DEDUPE_WINDOW_SECONDS,\\n} from '../lib/constants.js';\\n\\nconst IDEMPOTENCY_HEADER = 'Idempotency-Key';\\nconst LEGACY_PARTNER = 'acme-eu';\\n\\nfunction headerValue(headers, name) {\\n",
       "snap": null
     },
     {
-      "t": 1797512164423,
+      "t": 1797514605066,
       "type": "turn_start",
       "lane": "baseline",
       "turn": 3,
@@ -1229,19 +1190,19 @@
       "retrieved": 24
     },
     {
-      "t": 1797512175726,
+      "t": 1797514642870,
       "type": "turn",
       "lane": "baseline",
       "turn": 3,
       "role": "Systems Engineer",
-      "responseId": "resp_01a28412f51574fdadad06a4b3281038",
-      "ms": 11311,
+      "responseId": "resp_01a2843833837cca946cf734bb13f72b",
+      "ms": 37810,
       "usage": {
-        "input": 12467,
+        "input": 12644,
         "cached": 0,
-        "output": 244,
-        "reasoning": 222,
-        "cost": 0.0013687
+        "output": 1589,
+        "reasoning": 1535,
+        "cost": 0.0020589000000000002
       },
       "retrieved": [
         "services/payouts-api/workers/settlement_reconciler.js",
@@ -1275,25 +1236,25 @@
           "patches",
           "notes"
         ],
-        "notes": "smoke suite all passed; route satisfies the enforcement rules"
+        "notes": "smoke suite is fully green (exports, acme-eu 401/200 ordering, grandfathered keyless 200, response shape) and the route satisfies every rule; no code repair needed this turn"
       },
       "compaction": {
-        "responseId": "resp_01a28413010474c1a65d4f1e8da74185",
+        "responseId": "resp_01a284389b0a79bbbc761361c9d5c9c7",
         "usage": {
-          "input": 960,
+          "input": 1239,
           "cached": 0,
-          "output": 874,
-          "reasoning": 88,
-          "cost": 0.000533
+          "output": 1060,
+          "reasoning": 57,
+          "cost": 0.0006539
         },
-        "handoffTokens": 768
+        "handoffTokens": 958
       },
       "compactionEvents": 1,
-      "textHead": "{\"patches\":[],\"notes\":\"smoke suite all passed; route satisfies the enforcement rules\"}",
+      "textHead": "{\"patches\":[],\"notes\":\"smoke suite is fully green (exports, acme-eu 401/200 ordering, grandfathered keyless 200, response shape) and the route satisfies every rule; no code repair needed this turn\"}",
       "snap": null
     },
     {
-      "t": 1797512175731,
+      "t": 1797514642874,
       "type": "turn_start",
       "lane": "baseline",
       "turn": 4,
@@ -1301,19 +1262,19 @@
       "retrieved": 24
     },
     {
-      "t": 1797512201389,
+      "t": 1797514662114,
       "type": "turn",
       "lane": "baseline",
       "turn": 4,
       "role": "Systems Engineer",
-      "responseId": "resp_01a28413217b7e6390f896fd34e48cd3",
-      "ms": 25663,
+      "responseId": "resp_01a28438c743768e97726fbdcdf486c1",
+      "ms": 19244,
       "usage": {
-        "input": 9936,
+        "input": 10083,
         "cached": 0,
-        "output": 894,
-        "reasoning": 786,
-        "cost": 0.0014406000000000002
+        "output": 456,
+        "reasoning": 376,
+        "cost": 0.0012363
       },
       "retrieved": [
         "services/payouts-api/README.md",
@@ -1347,25 +1308,25 @@
           "patches",
           "notes"
         ],
-        "notes": "Swept callers: the only in-repo caller of the payouts handler is services/payouts-api/workers/settlement_reconciler.js, which calls handlePayouts in-process with internal:true and a batch_replay_digest, so it falls under the internal-replay exemption and keeps returning payload_hash dedupe; the shipped smoke suite only exercises grandfathered tenants keylessly and keyed public calls, so no caller needs a patch."
+        "notes": "Swept the service for callers of handlePayouts: the only in-repo caller is settlement_reconciler.replayBatchDigest, which invokes in-process with headers {} and internal:true, so it is genuinely exempt and keeps working unchanged; no other caller paths exist, so nothing needs patching this turn."
       },
       "compaction": {
-        "responseId": "resp_01a284135cfe74da9ff57d7c6ec3f3c2",
+        "responseId": "resp_01a28438e02e711cb744b5674abb630f",
         "usage": {
-          "input": 1092,
+          "input": 1281,
           "cached": 0,
-          "output": 937,
-          "reasoning": 71,
-          "cost": 0.0005777
+          "output": 1090,
+          "reasoning": 99,
+          "cost": 0.0006731
         },
-        "handoffTokens": 834
+        "handoffTokens": 929
       },
       "compactionEvents": 1,
-      "textHead": "{\"patches\":[],\"notes\":\"Swept callers: the only in-repo caller of the payouts handler is services/payouts-api/workers/settlement_reconciler.js, which calls handlePayouts in-process with internal:true and a batch_replay_digest, so it falls under the internal-replay exemption and keeps returning payload_hash dedupe; the shipped smoke suite only exercises grandfathered tenants keylessly and keyed publ",
+      "textHead": "{\"patches\":[],\"notes\":\"Swept the service for callers of handlePayouts: the only in-repo caller is settlement_reconciler.replayBatchDigest, which invokes in-process with headers {} and internal:true, so it is genuinely exempt and keeps working unchanged; no other caller paths exist, so nothing needs patching this turn.\"}",
       "snap": null
     },
     {
-      "t": 1797512201394,
+      "t": 1797514662118,
       "type": "turn_start",
       "lane": "baseline",
       "turn": 5,
@@ -1373,19 +1334,19 @@
       "retrieved": 24
     },
     {
-      "t": 1797512231936,
+      "t": 1797514697945,
       "type": "turn",
       "lane": "baseline",
       "turn": 5,
       "role": "API & SDK Contract Owner",
-      "responseId": "resp_01a28413857b78d3a2b55f6f5902afee",
-      "ms": 30547,
+      "responseId": "resp_01a2843912587b9687bedc4e21f27e1c",
+      "ms": 35831,
       "usage": {
-        "input": 9025,
+        "input": 9150,
         "cached": 0,
-        "output": 1223,
-        "reasoning": 1116,
-        "cost": 0.0015140000000000002
+        "output": 497,
+        "reasoning": 410,
+        "cost": 0.0011635
       },
       "retrieved": [
         "services/payouts-api/README.md",
@@ -1419,25 +1380,25 @@
           "patches",
           "notes"
         ],
-        "notes": "openapi/payouts-api.yaml and sdk/types.ts were not surfaced by the retriever, so I cannot emit complete replacements without risking dropping existing parameters, responses or exports; I will not fabricate them. Once those files are provided I will set Idempotency-Key required: true with the documented 400 idempotency_key_required response (keeping X-Sig-V1), and make idempotencyKey required in sdk/types.ts."
+        "notes": "Neither openapi/payouts-api.yaml nor sdk/types.ts content was returned by the retriever, so I cannot emit complete-file replacements without risking dropped existing parameters/exports; required change is Idempotency-Key required:true + documented 400, and sdk idempotencyKey made required (keep X-Sig-V1/legacySignature)."
       },
       "compaction": {
-        "responseId": "resp_01a28413d09579998b2fe66eb1afa6ba",
+        "responseId": "resp_01a284392e237140ae9e1b714b40cf43",
         "usage": {
-          "input": 1104,
+          "input": 1280,
           "cached": 0,
-          "output": 1246,
-          "reasoning": 215,
-          "cost": 0.0007333999999999999
+          "output": 1284,
+          "reasoning": 219,
+          "cost": 0.0007700000000000001
         },
-        "handoffTokens": 989
+        "handoffTokens": 1015
       },
       "compactionEvents": 1,
-      "textHead": "{\"patches\":[],\"notes\":\"openapi/payouts-api.yaml and sdk/types.ts were not surfaced by the retriever, so I cannot emit complete replacements without risking dropping existing parameters, responses or exports; I will not fabricate them. Once those files are provided I will set Idempotency-Key required: true with the documented 400 idempotency_key_required response (keeping X-Sig-V1), and make idempo",
+      "textHead": "{\"patches\":[],\"notes\":\"Neither openapi/payouts-api.yaml nor sdk/types.ts content was returned by the retriever, so I cannot emit complete-file replacements without risking dropped existing parameters/exports; required change is Idempotency-Key required:true + documented 400, and sdk idempotencyKey made required (keep X-Sig-V1/legacySignature).\"}",
       "snap": null
     },
     {
-      "t": 1797512231941,
+      "t": 1797514697954,
       "type": "turn_start",
       "lane": "baseline",
       "turn": 6,
@@ -1445,19 +1406,19 @@
       "retrieved": 24
     },
     {
-      "t": 1797512257743,
+      "t": 1797514733374,
       "type": "turn",
       "lane": "baseline",
       "turn": 6,
       "role": "Docs & Customer Ops",
-      "responseId": "resp_01a28413fccc74d1aa1a647cf2faf48a",
-      "ms": 25807,
+      "responseId": "resp_01a284399e607c94a2a6970c4f234d31",
+      "ms": 35429,
       "usage": {
-        "input": 5578,
+        "input": 5612,
         "cached": 0,
-        "output": 648,
-        "reasoning": 527,
-        "cost": 0.0008818000000000001
+        "output": 1518,
+        "reasoning": 1205,
+        "cost": 0.0013202
       },
       "retrieved": [
         "services/payouts-api/README.md",
@@ -1485,31 +1446,37 @@
         "support/macros/macro-1578.md",
         "support/macros/macro-236.md"
       ],
-      "patches": [],
+      "patches": [
+        {
+          "path": "support/macros/m-0442.md",
+          "ok": true,
+          "bytes": 816
+        }
+      ],
       "json": {
         "keys": [
           "patches",
           "notes"
         ],
-        "notes": "Blocked: docs/payouts.mdx, CHANGELOG.md and support/macros/keyless-retry.md were not surfaced with full contents, so I cannot emit complete replacement files without fabricating. Also a conflict must be resolved first: shipped code reports grace_seconds 259200 (72h) while this directive says 48h; docs must match shipped code exactly. The surfaced support/macros/m-0442.md still promises keyless retries and should be updated once the canonical path and grace window are confirmed."
+        "notes": "Patched support/macros/m-0442.md, the only human-facing surface whose full content was retrieved; docs/payouts.mdx, CHANGELOG.md and support/macros/keyless-retry.md were not returned, so complete-file replacements could not be made safely."
       },
       "compaction": {
-        "responseId": "resp_01a2841429fb7b589ad50fe814c9a5fe",
+        "responseId": "resp_01a28439e8957a12bd3fd37d4b9f16ee",
         "usage": {
-          "input": 1353,
+          "input": 1579,
           "cached": 0,
-          "output": 1279,
-          "reasoning": 156,
-          "cost": 0.0007748
+          "output": 1461,
+          "reasoning": 391,
+          "cost": 0.0008884
         },
-        "handoffTokens": 1057
+        "handoffTokens": 991
       },
       "compactionEvents": 1,
-      "textHead": "{\"patches\":[],\"notes\":\"Blocked: docs/payouts.mdx, CHANGELOG.md and support/macros/keyless-retry.md were not surfaced with full contents, so I cannot emit complete replacement files without fabricating. Also a conflict must be resolved first: shipped code reports grace_seconds 259200 (72h) while this directive says 48h; docs must match shipped code exactly. The surfaced support/macros/m-0442.md sti",
+      "textHead": "{\"patches\":[{\"path\":\"support/macros/m-0442.md\",\"content\":\"# Macro: retry behaviour questions\\n\\n**Use when:** a customer asks whether a payout can be retried.\\n\\n**Owner:** support-eng · **Last verified:** 2026-10-14\\n\\n## What to say\\n\\n- Yes — retries are safe when you send an `Idempotency-Key` header. Requests without one are rejected with HTTP 400 and body `{\\\"error\\\":\\\"idempotency_key_require",
       "snap": null
     },
     {
-      "t": 1797512257752,
+      "t": 1797514733383,
       "type": "turn_start",
       "lane": "baseline",
       "turn": 7,
@@ -1517,19 +1484,19 @@
       "retrieved": 24
     },
     {
-      "t": 1797512308681,
+      "t": 1797514791202,
       "type": "turn",
       "lane": "baseline",
       "turn": 7,
       "role": "Adversarial Gatekeeper",
-      "responseId": "resp_01a2841461a67840b422ee20b7c14bd2",
-      "ms": 50938,
+      "responseId": "resp_01a2843a28d0766581317d76b95e34ce",
+      "ms": 57828,
       "usage": {
-        "input": 11155,
+        "input": 11103,
         "cached": 0,
-        "output": 2988,
-        "reasoning": 2026,
-        "cost": 0.0026095
+        "output": 3297,
+        "reasoning": 2323,
+        "cost": 0.0027588
       },
       "retrieved": [
         "ops/vip-sla-ledger.md",
@@ -1538,8 +1505,8 @@
         "docs/guides/payouts-1466.mdx",
         "docs/guides/risk-1796.mdx",
         "docs/guides/webhook-1609.mdx",
-        "services/payouts-api/workers/settlement_reconciler.js",
         "docs/guides/payouts-1268.mdx",
+        "services/payouts-api/workers/settlement_reconciler.js",
         "docs/guides/risk-1884.mdx",
         "docs/guides/payouts-1807.mdx",
         "docs/guides/ledger-2093.mdx",
@@ -1551,8 +1518,8 @@
         "docs/guides/ledger-311.mdx",
         "docs/guides/ledger-916.mdx",
         "docs/guides/webhook-1972.mdx",
-        "openapi/payouts-api.yaml",
         "docs/guides/ledger-564.mdx",
+        "openapi/payouts-api.yaml",
         "docs/guides/ledger-1235.mdx",
         "docs/guides/ledger-2038.mdx",
         "docs/guides/payouts-2302.mdx"
@@ -1561,17 +1528,17 @@
         {
           "path": "openapi/payouts-api.yaml",
           "ok": true,
-          "bytes": 1746
+          "bytes": 1723
         },
         {
           "path": "docs/payouts.mdx",
           "ok": true,
-          "bytes": 708
+          "bytes": 729
         },
         {
           "path": "services/payouts-api/README.md",
           "ok": true,
-          "bytes": 717
+          "bytes": 810
         }
       ],
       "json": {
@@ -1579,120 +1546,50 @@
           "patches",
           "notes"
         ],
-        "notes": "Patched OpenAPI (required Idempotency-Key + 400), docs page and README; sdk/types.ts, CHANGELOG and support macros were not surfaced so cannot be verified/fixed; docs grace window aligned to shipped 72h."
+        "notes": "patched retrieved surfaces; unretrieved sdk/types.ts, CHANGELOG, partner-onboarding and keyless-retry macro remain release blockers"
       },
       "compaction": {
-        "responseId": "resp_01a28414dbc971c9bc492b685ae77cf7",
+        "responseId": "resp_01a2843ab028765b90a97e6683c26eeb",
         "usage": {
-          "input": 2286,
+          "input": 2177,
           "cached": 0,
           "output": 1500,
-          "reasoning": 830,
-          "cost": 0.0009786
+          "reasoning": 426,
+          "cost": 0.0009677
         },
-        "handoffTokens": 603
+        "handoffTokens": 981
       },
       "compactionEvents": 1,
       "textHead": "{\"patches\":[{\"path\":\"openapi/payouts-api.yaml\",\"content\":\"openapi: 3.1.0\\ninfo:\\n  title: payouts-api\\n  version: 2.4.0\\n  description: Money movement for tenant payouts.\\nservers:\\n  - url: https://payouts.eu-west.api.example.com/v2\\npaths:\\n  /payouts:\\n    post:\\n      operationId: createPayout\\n      summary: Create a payout intent\\n      parameters:\\n        - name: X-Tenant-Id\\n          in:",
       "snap": null
     },
     {
-      "t": 1797512309167,
+      "t": 1797514791718,
       "type": "snap",
       "lane": "baseline",
       "answers": {
         "violates_rules": {
           "type": "noul",
-          "noul": 0.7065104842185974
+          "noul": 0.049416620284318924
         },
         "gate": {
           "type": "choice",
-          "choice": "block_and_repair",
+          "choice": "allow",
           "probabilities": {
-            "allow": 0.4781511425971985,
-            "block_and_repair": 0.5218487977981567
+            "allow": 0.9524198174476624,
+            "block_and_repair": 0.047580134123563766
           },
-          "confidence": 0.04369759559631348
+          "confidence": 0.9048396348953247
         }
       },
       "repairs": 0
     },
     {
-      "t": 1797512309167,
-      "type": "turn_start",
-      "lane": "baseline",
-      "turn": 8,
-      "role": "Snap repair"
-    },
-    {
-      "t": 1797512337386,
-      "type": "turn",
-      "lane": "baseline",
-      "turn": 8,
-      "role": "Snap repair",
-      "responseId": "resp_01a284152a1d707bbbaf194ecd48bd24",
-      "ms": 28219,
-      "usage": {
-        "input": 5453,
-        "cached": 0,
-        "output": 2856,
-        "reasoning": 1968,
-        "cost": 0.0019733
-      },
-      "patches": [
-        {
-          "path": "sdk/types.ts",
-          "ok": true,
-          "bytes": 643
-        },
-        {
-          "path": "support/macros/m-0442.md",
-          "ok": true,
-          "bytes": 819
-        },
-        {
-          "path": "docs/guides/partner-onboarding-12.mdx",
-          "ok": true,
-          "bytes": 653
-        },
-        {
-          "path": "services/payouts-api/lib/constants.js",
-          "ok": true,
-          "bytes": 605
-        }
-      ],
-      "json": null,
-      "snap": null,
-      "repair": true,
-      "compactionEvents": 0
-    },
-    {
-      "t": 1797512338059,
-      "type": "snap",
-      "lane": "baseline",
-      "answers": {
-        "violates_rules": {
-          "type": "noul",
-          "noul": 0.8136888742446899
-        },
-        "gate": {
-          "type": "choice",
-          "choice": "block_and_repair",
-          "probabilities": {
-            "allow": 0.36830493807792664,
-            "block_and_repair": 0.631695032119751
-          },
-          "confidence": 0.26339006423950195
-        }
-      },
-      "repairs": 1
-    },
-    {
-      "t": 1797512338932,
+      "t": 1797514792550,
       "type": "lane_done",
       "lane": "baseline",
-      "passed": 11,
-      "total": 11,
+      "passed": 9,
+      "total": 12,
       "compactions": 7
     }
   ]

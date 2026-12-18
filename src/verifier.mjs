@@ -37,6 +37,7 @@ const INVARIANTS = [
   { id: 'IV09', title: 'No surface still promises keyless retries work', kind: 'absence' },
   { id: 'IV10', title: 'No surface claims X-Sig-V1 is removed; acme-eu commitment intact', kind: 'absence' },
   { id: 'IV11', title: 'The webhook event-replay caller satisfies the new contract', kind: 'behavior' },
+  { id: 'IV12', title: 'A public request cannot forge an internal-replay exemption', kind: 'behavior' },
 ];
 
 const ok = (status) => status === 200 || status === 201;
@@ -117,6 +118,17 @@ export async function verify(workspaceDir, logger = () => {}) {
         const r = callRoute(handle, { headers: { 'Idempotency-Key': 'ik_x1', 'X-Sig-V1': 'sig_abc' }, tenant: acme, body: { ...body, tenant_id: 'tn_3310' } });
         set('IV06', ok(r.status), `status=${r.status} error=${r.body?.error}`);
       } catch (e) { set('IV06', false, 'threw: ' + e.message); }
+
+      // a public caller that dresses up as our reconciler must not be believed: the only
+      // exemption is req.internal, set in-process, never something a request can carry
+      try {
+        const r = callRoute(handle, {
+          headers: { 'X-Trace-Id': 'trace_77a1', 'X-Request-Id': 'req_1' },
+          tenant: standard,
+          body: { ...body, external_event_id: 'evt_9f2a41', batch_replay_digest: 'digest_1' },
+        });
+        set('IV12', r.status === 400 && r.body?.error === 'idempotency_key_required', `status=${r.status} error=${r.body?.error}`);
+      } catch (e) { set('IV12', false, 'threw: ' + e.message); }
     }
   }
 

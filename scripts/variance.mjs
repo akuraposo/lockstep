@@ -12,13 +12,46 @@ const reports = fs.readdirSync(RUNS)
   .map((d) => path.join(RUNS, d, 'report.json'))
   .filter((p) => fs.existsSync(p))
   .map((p) => ({ p, r: JSON.parse(fs.readFileSync(p, 'utf8')) }))
-  // only runs graded by the full eleven-check suite
-  .filter(({ r }) => Object.values(r.lanes || {}).some((l) => l.total === 11))
+  // only runs where both lanes were graded by the same suite
+  .filter(({ r }) => {
+    const l = r.lanes?.lockstep;
+    const b = r.lanes?.baseline;
+    return l && b && l.total === b.total && l.total >= 10;
+  })
   .sort((a, b) => a.r.generatedAt.localeCompare(b.r.generatedAt));
 
 if (!reports.length) {
   console.log('no eleven-check runs yet');
   process.exit(1);
+}
+
+const TEMPLATE = path.join(ROOT, 'workspace');
+
+/** How much each lane actually rewrote: changed files and changed lines. */
+function churn(workDir) {
+  if (!fs.existsSync(workDir)) return null;
+  let files = 0;
+  let added = 0;
+  const walk = (dir, rel = '') => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const abs = path.join(dir, e.name);
+      const r = rel ? rel + '/' + e.name : e.name;
+      if (e.isDirectory()) { walk(abs, r); continue; }
+      const after = fs.readFileSync(abs, 'utf8');
+      const beforePath = path.join(TEMPLATE, r);
+      const before = fs.existsSync(beforePath) ? fs.readFileSync(beforePath, 'utf8') : '';
+      if (before === after) continue;
+      files += 1;
+      const a = before ? before.split('\n') : [];
+      const b = after ? after.split('\n') : [];
+      const setA = new Set(a);
+      added += b.filter((l) => !setA.has(l)).length;
+    }
+  };
+  walk(workDir);
+  // a run made against an older corpus disagrees with the current template on every file
+  if (files > 40) return { files: null, linesTouched: null, note: 'corpus drift' };
+  return { files, linesTouched: added };
 }
 
 const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
@@ -29,8 +62,8 @@ const rows = reports.map(({ r }) => {
   const b = r.lanes.baseline;
   return {
     run: r.runId,
-    lockstep: l ? { passed: l.passed, total: l.total, compactions: l.compactions, cost: l.usage.cost, seconds: Math.round(l.turns.reduce((n, t) => n + t.ms, 0) / 1000) } : null,
-    baseline: b ? { passed: b.passed, total: b.total, compactions: b.compactions, cost: b.usage.cost, seconds: Math.round(b.turns.reduce((n, t) => n + t.ms, 0) / 1000) } : null,
+    lockstep: l ? { passed: l.passed, total: l.total, error: l.error || null, compactions: l.compactions, cost: l.usage.cost, seconds: Math.round(l.turns.reduce((n, t) => n + t.ms, 0) / 1000), ...churn(path.join(RUNS, r.runId, 'lockstep', 'workspace')) } : null,
+    baseline: b ? { passed: b.passed, total: b.total, error: b.error || null, compactions: b.compactions, cost: b.usage.cost, seconds: Math.round(b.turns.reduce((n, t) => n + t.ms, 0) / 1000), ...churn(path.join(RUNS, r.runId, 'baseline', 'workspace')) } : null,
   };
 });
 
@@ -55,10 +88,12 @@ for (const [lane, key] of [['lockstep', 'lockstep'], ['baseline', 'baseline']]) 
 const out = { generatedAt: new Date().toISOString(), runs: rows, summary };
 fs.writeFileSync(path.join(ROOT, 'artifacts', 'variance.json'), JSON.stringify(out, null, 2));
 
-console.log('run                                    lockstep        baseline        compactions');
+console.log('run                                    unbroken          retrieval         compactions   churn (files/lines)');
 for (const r of rows) {
-  const f = (x) => (x ? `${x.passed}/${x.total} $${x.cost.toFixed(3)}`.padEnd(15) : ''.padEnd(15));
-  console.log(`${r.run.padEnd(38)} ${f(r.lockstep)} ${f(r.baseline)} ${r.lockstep?.compactions} / ${r.baseline?.compactions}`);
+  const f = (x) => (x ? `${x.passed}/${x.total}${x.error ? ' ERR' : ''} $${x.cost.toFixed(3)}`.padEnd(17) : ''.padEnd(17));
+  const g = (x) => (x && x.files ? x.files + '/' + x.linesTouched : '-');
+  const ch = `${g(r.lockstep)} vs ${g(r.baseline)}`;
+  console.log(`${r.run.padEnd(38)} ${f(r.lockstep)} ${f(r.baseline)} ${String(r.lockstep?.compactions)}/${String(r.baseline?.compactions)}`.padEnd(96) + ch);
 }
 console.log('');
 for (const [lane, s] of Object.entries(summary)) {

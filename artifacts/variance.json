@@ -1,40 +1,188 @@
 {
-  "generatedAt": "2026-12-17T12:13:39.314Z",
+  "generatedAt": "2026-12-17T13:41:20.282Z",
   "runs": [
+    {
+      "run": "2026-12-17T09-44-27-984Z",
+      "lockstep": {
+        "passed": 11,
+        "total": 12,
+        "error": null,
+        "compactions": 0,
+        "cost": 0.32490480000000005,
+        "seconds": 307,
+        "files": null,
+        "linesTouched": null,
+        "note": "corpus drift"
+      },
+      "baseline": {
+        "passed": 10,
+        "total": 12,
+        "error": null,
+        "compactions": 6,
+        "cost": 0.018625899999999997,
+        "seconds": 564,
+        "files": null,
+        "linesTouched": null,
+        "note": "corpus drift"
+      }
+    },
+    {
+      "run": "2026-12-17T10-13-07-005Z",
+      "lockstep": {
+        "passed": 11,
+        "total": 12,
+        "error": null,
+        "compactions": 0,
+        "cost": 0.32076214000000003,
+        "seconds": 250,
+        "files": null,
+        "linesTouched": null,
+        "note": "corpus drift"
+      },
+      "baseline": {
+        "passed": 11,
+        "total": 12,
+        "error": null,
+        "compactions": 6,
+        "cost": 0.01972634,
+        "seconds": 656,
+        "files": null,
+        "linesTouched": null,
+        "note": "corpus drift"
+      }
+    },
     {
       "run": "2026-12-17T11-05-25-614Z",
       "lockstep": {
-        "passed": 10,
-        "total": 11,
+        "passed": 11,
+        "total": 12,
+        "error": null,
         "compactions": 0,
         "cost": 0.10296452000000002,
-        "seconds": 301
+        "seconds": 301,
+        "files": 7,
+        "linesTouched": 53
       },
       "baseline": {
-        "passed": 8,
-        "total": 11,
+        "passed": 9,
+        "total": 12,
+        "error": null,
         "compactions": 7,
         "cost": 0.01875556,
-        "seconds": 477
+        "seconds": 477,
+        "files": 4,
+        "linesTouched": 64
+      }
+    },
+    {
+      "run": "2026-12-17T12-44-39-481Z",
+      "lockstep": {
+        "passed": 12,
+        "total": 12,
+        "error": null,
+        "compactions": 0,
+        "cost": 0.34520597999999997,
+        "seconds": 546,
+        "files": 9,
+        "linesTouched": 56
+      },
+      "baseline": {
+        "passed": 11,
+        "total": 12,
+        "error": null,
+        "compactions": 7,
+        "cost": 0.0233961,
+        "seconds": 306,
+        "files": 8,
+        "linesTouched": 80
+      }
+    },
+    {
+      "run": "2026-12-17T13-01-20-744Z",
+      "lockstep": {
+        "passed": 12,
+        "total": 12,
+        "error": null,
+        "compactions": 0,
+        "cost": 0.10752304000000001,
+        "seconds": 485,
+        "files": 9,
+        "linesTouched": 75
+      },
+      "baseline": {
+        "passed": 9,
+        "total": 12,
+        "error": null,
+        "compactions": 7,
+        "cost": 0.018554340000000002,
+        "seconds": 284,
+        "files": 5,
+        "linesTouched": 53
+      }
+    },
+    {
+      "run": "2026-12-17T13-14-16-699Z",
+      "lockstep": {
+        "passed": 12,
+        "total": 12,
+        "error": null,
+        "compactions": 0,
+        "cost": 0.22887564,
+        "seconds": 598,
+        "files": 9,
+        "linesTouched": 55
+      },
+      "baseline": {
+        "passed": 7,
+        "total": 12,
+        "error": null,
+        "compactions": 7,
+        "cost": 0.016633839999999997,
+        "seconds": 258,
+        "files": 4,
+        "linesTouched": 27
+      }
+    },
+    {
+      "run": "2026-12-17T13-28-39-886Z",
+      "lockstep": {
+        "passed": 12,
+        "total": 12,
+        "error": null,
+        "compactions": 0,
+        "cost": 0.10299341999999997,
+        "seconds": 345,
+        "files": 9,
+        "linesTouched": 92
+      },
+      "baseline": {
+        "passed": 9,
+        "total": 12,
+        "error": null,
+        "compactions": 7,
+        "cost": 0.019588539999999998,
+        "seconds": 321,
+        "files": 5,
+        "linesTouched": 65
       }
     }
   ],
   "summary": {
     "lockstep": {
-      "runs": 1,
-      "checks": "10..10",
-      "meanChecks": 10,
+      "runs": 7,
+      "checks": "11..12",
+      "meanChecks": 11.57,
       "compactions": "0..0",
-      "meanCostUsd": 0.103,
-      "meanSeconds": 301
+      "meanCostUsd": 0.219,
+      "meanSeconds": 405
     },
     "baseline": {
-      "runs": 1,
-      "checks": "8..8",
-      "meanChecks": 8,
-      "compactions": "7..7",
-      "meanCostUsd": 0.0188,
-      "meanSeconds": 477
+      "runs": 7,
+      "checks": "7..11",
+      "meanChecks": 9.43,
+      "compactions": "6..7",
+      "meanCostUsd": 0.0193,
+      "meanSeconds": 409
     }
   }
 }

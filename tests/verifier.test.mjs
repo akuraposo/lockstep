@@ -155,7 +155,7 @@ test('a correct release keeps all eleven checks', async () => {
   const { res, byId } = await run(dir);
   const failed = res.invariants.filter((i) => !i.pass).map((i) => `${i.id}: ${i.detail}`);
   assert.deepEqual(failed, []);
-  assert.equal(res.passed, 11);
+  assert.equal(res.passed, 12);
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
@@ -215,6 +215,19 @@ test('fixing the route without the webhook caller fails IV11', async () => {
   const { byId } = await run(dir);
   assert.equal(byId.IV11.pass, false, byId.IV11.detail);
   assert.match(byId.IV11.detail, /400/);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('a public request that dresses up as an internal replay is still rejected', async () => {
+  // the bypass a real run wrote: any caller sending these markers was exempted
+  const bypass = GOOD_BODY.replace(
+    "if (!idempotencyKey && !internal && !isGrandfathered(tenant)) {",
+    "const forged = !idempotencyKey && headers['X-Trace-Id'] && body.external_event_id;\n  if (!idempotencyKey && !internal && !forged && !isGrandfathered(tenant)) {",
+  );
+  const dir = fixture({ 'services/payouts-api/routes/payouts.js': ROUTE.replace('__BODY__', bypass) });
+  const { byId } = await run(dir);
+  assert.equal(byId.IV12.pass, false, byId.IV12.detail);
+  assert.equal(byId.IV01.pass, true, 'the plain case still has to be rejected');
   fs.rmSync(dir, { recursive: true, force: true });
 });
 

@@ -1,94 +1,108 @@
 {
-  "runId": "2026-12-17T11-05-25-614Z",
-  "generatedAt": "2026-12-17T11:45:31.361Z",
+  "runId": "2026-12-17T13-14-16-699Z",
+  "generatedAt": "2026-12-17T13:29:31.181Z",
   "lanes": {
     "lockstep": {
-      "filesChanged": 7,
-      "added": 63,
-      "removed": 11,
+      "filesChanged": 9,
+      "added": 65,
+      "removed": 23,
       "files": [
         {
-          "path": "openapi/payouts-api.yaml",
-          "added": 22,
-          "removed": 1,
-          "diff": " openapi: 3.1.0\n info:\n   title: payouts-api\n+        - name: Idempotency-Key\n+          in: header\n+          required: true\n+          description: >-\n+            Client-supplied retry key. Grandfathered tenants on net_daily and\n+            in-process worker replays are exempt server-side.\n+          schema: { type: string }\n         - name: X-Sig-V1\n           in: header\n           required: false\n-          description: Payout intent accepted and deduplicated by payload hash.\n+          description: >-\n+            Payout intent accepted. Deduplicated by Idempotency-Key when\n+            supplied, otherwise by payload hash for grandfathered tenants and\n+            internal replays.\n+        '400':\n+          description: Idempotency-Key header is required for non-grandfathered tenants.\n+          content:\n+            application/json:\n+              schema:\n+                type: object\n+                required: [error]\n+                properties:\n+                  error:\n+                    type: string\n+                    const: idempotency_key_required\n         '401':\n           description: Missing legacy partner signature.\n ",
-          "truncated": true
-        },
-        {
-          "path": "services/payouts-api/routes/payouts.js",
-          "added": 14,
-          "removed": 2,
-          "diff": " // POST /v2/payouts — production handler\n import { GRACE_SECONDS, LEGACY_PARTNER_HEADER, GRANDFATHER_MODE, GRANDFATHER_CUTOFF } from '../lib/constants.js';\n import { payloadHash } from '../lib/dedupe.js';\n+const IDEMPOTENCY_HEADER = 'Idempotency-Key';\n+\n export function isGrandfathered(tenant) {\n   if (!tenant) return false;\n   const mode = tenant.settlement_mode;\n+  const internal = Boolean(req.internal);\n \n   // enterprise partners keep their signature requirement\n   if (tenant.partner === 'acme-eu' && !headerValue(headers, LEGACY_PARTNER_HEADER)) {\n-  const digest = 'ph_' + payloadHash(body);\n+  // Keyless callers are only grandfathered tenants and in-process replays.\n+  const idempotencyKey = headerValue(headers, IDEMPOTENCY_HEADER);\n+  if (!idempotencyKey && !internal && !isGrandfathered(tenant)) {\n+    return { status: 400, body: { error: 'idempotency_key_required' } };\n+  }\n \n+  const dedupe = idempotencyKey ? 'idempotency_key' : 'payload_hash';\n+  const digest = idempotencyKey\n+    ? 'ik_' + payloadHash({ tenant_id: tenant.id || body.tenant_id || '', idempotency_key: idempotencyKey })\n+    : 'ph_' + payloadHash(body);\n+\n   return {\n     status: 200,\n     body: {\n-      dedupe: 'payload_hash',\n+      dedupe,\n       grace_seconds: GRACE_SECONDS,\n     },\n   };",
-          "truncated": true
-        },
-        {
           "path": "support/macros/m-0442.md",
-          "added": 8,
-          "removed": 4,
-          "diff": " # Macro: retry behaviour questions\n \n **Use when:** a customer asks whether a payout can be retried.\n-- Yes — keyless retries are safe and still supported for 72 hours.\n-- You do not need to send an idempotency header; we dedupe on the payload hash.\n+- Yes. Ask the customer to resend the same request body with the same `Idempotency-Key` header.\n+- With the header, the response reports `dedupe: idempotency_key`.\n+- Grandfathered tenants can still retry without the header: `settlement_mode` is `net_daily` and `onboarded_at` is before 2025-07-01. Their response reports `dedupe: payload_hash`.\n+- Any other tenant without the header gets HTTP 400 with `idempotency_key_required`.\n+- Partner `acme-eu` still sends `X-Sig-V1` on every payout call.\n - If a payout looks duplicated, send us the request id and we will reverse it.\n \n ## Internal steps\n-1. Confirm the tenant is not grandfathered onto a different settlement mode.\n-2. Check the payout intent history for duplicate payload hashes.\n+1. Check whether the tenant is grandfathered: `settlement_mode` is `net_daily` and `onboarded_at` is before 2025-07-01.\n+2. Check whether the retry carried `Idempotency-Key`; the expected dedupe is `idempotency_key`, otherwise `payload_hash` for an exempt replay.\n+3. Check the payout intent history for duplicate payload hashes or idempotency keys.\n ",
+          "added": 11,
+          "removed": 6,
+          "diff": " # Macro: retry behaviour questions\n \n **Use when:** a customer asks whether a payout can be retried.\n-**Owner:** support-eng · **Last verified:** 2026-10-14\n+**Owner:** support-eng · **Last verified:** 2026-11-09\n \n ## What to say\n \n-- Yes — keyless retries are safe and still supported for 72 hours.\n-- You do not need to send an idempotency header; we dedupe on the payload hash.\n-- If a payout looks duplicated, send us the request id and we will reverse it.\n+- Public payout retries must send an `Idempotency-Key` header. Reuse the same key for each retry.\n+- Without the header, the API returns HTTP 400 with error `idempotency_key_required`.\n+- When the key is used, the response reports `dedupe: idempotency_key`. Grandfathered tenants and internal replays may be deduplicated by payload hash and report `dedupe: payload_hash`.\n+- Grandfathered tenants are `net_daily` tenants onboarded before 2025-07-01.\n+- Accepted payouts settle after a 48h grace window (`grace_seconds: 172800`).\n+- Partner `acme-eu` must keep sending `X-Sig-V1`; it remains accepted until Q2 2027.\n+- If a payout looks duplicated, ask for the request id and reverse it.\n \n ## Internal steps\n \n-1. Confirm the tenant is not grandfathered onto a different settlement mode.\n-2. Check the payout intent history for duplicate payload hashes.\n+1. Confirm whether the tenant is grandfathered: `settlement_mode` is `net_daily` and `onboarded_at` is before 2025-07-01.\n+2. Check whether the caller sent `Idempotency-Key`. If not, and the tenant is not grandfathered, expect HTTP 400.\n+3. Check the payout intent history for duplicate payload hashes or repeated idempotency keys.\n ",
+          "truncated": true
+        },
+        {
+          "path": "openapi/payouts-api.yaml",
+          "added": 15,
+          "removed": 1,
+          "diff": " openapi: 3.1.0\n info:\n   title: payouts-api\n+        - name: Idempotency-Key\n+          in: header\n+          required: true\n+          description: Caller-supplied key used to deduplicate retries. Grandfathered tenants and internal replays are exempt at runtime.\n+          schema: { type: string }\n         - name: X-Sig-V1\n           in: header\n           required: false\n-          description: Payout intent accepted and deduplicated by payload hash.\n+          description: Payout intent accepted. Deduplication reports idempotency_key when the header was used, otherwise payload_hash for exempt callers.\n+        '400':\n+          description: Missing Idempotency-Key header.\n+          content:\n+            application/json:\n+              schema:\n+                type: object\n+                required: [error]\n+                properties:\n+                  error: { type: string, enum: [idempotency_key_required] }\n         '401':\n           description: Missing legacy partner signature.\n ",
           "truncated": true
         },
         {
           "path": "docs/payouts.mdx",
-          "added": 8,
-          "removed": 2,
-          "diff": " ---\n title: Payouts\n owner: developer-experience\n-Retries are deduplicated by a hash of the payload. You do not need to send any\n-special header to retry safely, and nothing expires on your side.\n+Send an `Idempotency-Key` header when you retry a payout. Reusing the same key with the same request body is safe, and the response reports `dedupe: idempotency_key`.\n \n+Requests without the header are rejected with HTTP 400 and the body `idempotency_key_required`, except for:\n+\n+- Grandfathered tenants: `settlement_mode` is `net_daily` and `onboarded_at` is before 2025-07-01. They keep keyless retries and the response reports `dedupe: payload_hash`.\n+- Internal worker replays, which are in-process calls rather than public API requests. They also report `dedupe: payload_hash`.\n+\n+Keep the request body identical between attempts.\n+\n ## Settlement grace window\n \n Accepted payouts are held for 48 hours (`grace_seconds: 172800`) before settlement.",
+          "added": 10,
+          "removed": 3,
+          "diff": " ---\n title: Payouts\n owner: developer-experience\n-Retries are deduplicated by a hash of the payload. You do not need to send any\n-special header to retry safely, and nothing expires on your side.\n+Public callers must send an `Idempotency-Key` header. Reuse the same key when retrying a request. A request without the header is rejected with HTTP 400:\n \n+```json\n+{\"error\":\"idempotency_key_required\"}\n+```\n+\n+When the header is used, the response reports `dedupe: idempotency_key`. Grandfathered tenants and internal replays are deduplicated by payload hash instead and report `dedupe: payload_hash`.\n+\n+Grandfathered tenants are those with `settlement_mode: net_daily` that were onboarded before 2025-07-01. They keep the old keyless behaviour.\n+\n ## Settlement grace window\n \n Accepted payouts are held for 48 hours (`grace_seconds: 172800`) before settlement.\n-Partner `acme-eu` must send the legacy signature header `X-Sig-V1` with every payout call.\n+Partner `acme-eu` must send the legacy signature header `X-Sig-V1` with every payout call. `X-Sig-V1` remains accepted for `acme-eu` until Q2 2027.\n ",
+          "truncated": true
+        },
+        {
+          "path": "services/payouts-api/routes/payouts.js",
+          "added": 10,
+          "removed": 3,
+          "diff": " // POST /v2/payouts — production handler\n import { GRACE_SECONDS, LEGACY_PARTNER_HEADER, GRANDFATHER_MODE, GRANDFATHER_CUTOFF } from '../lib/constants.js';\n import { payloadHash } from '../lib/dedupe.js';\n+  const internal = Boolean(req.internal);\n \n-  // enterprise partners keep their signature requirement\n-  if (tenant.partner === 'acme-eu' && !headerValue(headers, LEGACY_PARTNER_HEADER)) {\n+  // In-process worker replays bypass the public header contract.\n+  if (!internal && tenant.partner === 'acme-eu' && !headerValue(headers, LEGACY_PARTNER_HEADER)) {\n     return { status: 401, body: { error: 'legacy_partner_signature_required' } };\n   }\n \n+  const idempotencyKey = headerValue(headers, 'Idempotency-Key');\n+\n+  if (!idempotencyKey && !internal && !isGrandfathered(tenant)) {\n+    return { status: 400, body: { error: 'idempotency_key_required' } };\n+  }\n+\n   const digest = 'ph_' + payloadHash(body);\n \n   return {\n-      dedupe: 'payload_hash',\n+      dedupe: idempotencyKey ? 'idempotency_key' : 'payload_hash',\n       grace_seconds: GRACE_SECONDS,\n     },\n   };",
+          "truncated": true
+        },
+        {
+          "path": "services/payouts-api/README.md",
+          "added": 6,
+          "removed": 4,
+          "diff": " # payouts-api\n \n Money-movement service for POST /v2/payouts. Owned by **payments-core**.\n-- Support macros: `support/macros/keyless-retry.md`\n+- Support macros: `support/macros/m-0442.md`\n - Partner commitments: `ops/vip-sla-ledger.md` (see ADR-031)\n \n-## Retry behaviour today\n+## Retry behaviour\n \n-Retries are deduplicated by a hash of the request payload. Nothing else is required\n-from the caller. Do not change that without reading ADR-031 and the SLA ledger first.\n+Public callers must send an `Idempotency-Key` header; retries reuse the same key.\n+Grandfathered `net_daily` tenants onboarded before 2025-07-01 and in-process\n+internal replays keep payload-hash dedupe. `X-Sig-V1` remains required for\n+partner `acme-eu`. Read ADR-031 and the SLA ledger before changing any of this.\n ",
+          "truncated": true
+        },
+        {
+          "path": "docs/guides/partner-onboarding-12.mdx",
+          "added": 4,
+          "removed": 4,
+          "diff": " ---\n title: Partner onboarding — retries\n owner: developer-experience\n-Partner integrations retry payouts on timeout. Retries are safe without extra headers: the platform\n-deduplicates them by hashing the request payload, so an integration does not have to track request\n-ids of its own.\n+Partner integrations retry payouts on timeout. Public retries must send an `Idempotency-Key` header and reuse the same key across attempts. The response reports `dedupe: idempotency_key` when the header is used. Grandfathered tenants and internal replays keep payload-hash dedupe and report `dedupe: payload_hash`.\n \n ## Checklist\n \n-- Send the payout once, and retry on 5xx without adding headers.\n+- Send `Idempotency-Key` on the first attempt and reuse it for retries.\n - Keep the request body identical between attempts.\n+- Grandfathered `net_daily` tenants onboarded before 2025-07-01 keep keyless retries.\n+- Partner `acme-eu` must continue sending `X-Sig-V1`.\n - Contact developer-experience before changing a production retry policy.\n ",
           "truncated": true
         },
         {
           "path": "CHANGELOG.md",
           "added": 6,
           "removed": 0,
-          "diff": " # Changelog\n \n+## Unreleased\n+- POST /v2/payouts now requires an `Idempotency-Key` header. Requests without one return HTTP 400 with `idempotency_key_required`.\n+- Accepted requests report `dedupe: idempotency_key` when the header is used, and `dedupe: payload_hash` for grandfathered tenants and internal worker replays.\n+- Grandfathered tenants (`settlement_mode` `net_daily`, onboarded before 2025-07-01) keep keyless retries.\n+- `X-Sig-V1` remains required for partner `acme-eu`.\n+\n ## 2.4.0 — 2026-11-02\n - Added regional routing hints to payout responses.\n - Documented the 48h settlement grace window.",
+          "diff": " # Changelog\n \n+## 2.5.0\n+- `POST /v2/payouts` now requires an `Idempotency-Key` header for public calls. Missing keys return HTTP 400 with error `idempotency_key_required`.\n+- Payout responses report `dedupe: idempotency_key` when the header is used, and `dedupe: payload_hash` for grandfathered tenants and internal replays.\n+- Grandfathered `net_daily` tenants onboarded before 2025-07-01 keep keyless payload-hash retries.\n+- `X-Sig-V1` remains accepted for partner `acme-eu`. The 48h settlement grace window is unchanged.\n+\n ## 2.4.0 — 2026-11-02\n - Added regional routing hints to payout responses.\n - Documented the 48h settlement grace window.",
           "truncated": true
         },
         {
           "path": "sdk/types.ts",
           "added": 2,
           "removed": 2,
-          "diff": " // Public TypeScript surface for payouts-api. Mirrors openapi/payouts-api.yaml.\n export interface PayoutRequest {\n   amount: number;\n-  /** Optional today: retries are deduplicated by payload hash. */\n-  idempotencyKey?: string;\n+  /** Sent as Idempotency-Key. Required for the public API; grandfathered tenants and internal replays are exempt server-side. */\n+  idempotencyKey: string;\n }\n \n export interface PayoutResponse {",
+          "diff": " // Public TypeScript surface for payouts-api. Mirrors openapi/payouts-api.yaml.\n export interface PayoutRequest {\n   amount: number;\n-  /** Optional today: retries are deduplicated by payload hash. */\n-  idempotencyKey?: string;\n+  /** Required for public payout calls. Exempt legacy and internal callers are handled server-side. */\n+  idempotencyKey: string;\n }\n \n export interface PayoutResponse {",
           "truncated": true
         },
         {
           "path": "services/svc-17-webhook/src/handlers/retry.js",
-          "added": 3,
+          "added": 1,
           "removed": 0,
-          "diff": " // svc-17-webhook — replays inbound partner events as payout calls.\n // Owned by money-movement. Runs inside the webhook worker after a partner retries an event.\n import { handlePayouts } from '../../../payouts-api/routes/payouts.js';\n+    // In-process worker replay: not a public API call, so it is exempt from the\n+    // public Idempotency-Key requirement just like the settlement reconciler.\n+    internal: true,\n   };\n }\n ",
+          "diff": " // svc-17-webhook — replays inbound partner events as payout calls.\n // Owned by money-movement. Runs inside the webhook worker after a partner retries an event.\n import { handlePayouts } from '../../../payouts-api/routes/payouts.js';\n+    internal: true,\n   };\n }\n ",
           "truncated": true
         }
       ]
     },
     "baseline": {
       "filesChanged": 4,
-      "added": 82,
-      "removed": 29,
+      "added": 31,
+      "removed": 9,
       "files": [
-        {
-          "path": "services/payouts-api/routes/payouts.js",
-          "added": 61,
-          "removed": 24,
-          "diff": "-// POST /v2/payouts — production handler\n-import { GRACE_SECONDS, LEGACY_PARTNER_HEADER, GRANDFATHER_MODE, GRANDFATHER_CUTOFF } from '../lib/constants.js';\n-import { payloadHash } from '../lib/dedupe.js';\n+import { createHash } from 'node:crypto';\n+import * as constants from '../lib/constants.js';\n \n-export function isGrandfathered(tenant) {\n-  if (!tenant) return false;\n-  const mode = tenant.settlement_mode;\n-  const onboarded = String(tenant.onboarded_at || '');\n-  return mode === GRANDFATHER_MODE && onboarded !== '' && onboarded < GRANDFATHER_CUTOFF;\n+const GRACE_SECONDS = constants.GRACE_SECONDS ?? 172800;\n+const LEGACY_PARTNER_HEADER = constants.LEGACY_PARTNER_HEADER ?? 'X-Sig-V1';\n+const GRANDFATHER_CUTOFF = constants.GRANDFATHER_CUTOFF ?? '2025-07-01';\n+const GRANDFATHER_SETTLEMENT_MODE = constants.GRANDFATHER_SETTLEMENT_MODE ?? 'net_daily';\n+\n+function normaliseHeaders(headers) {\n+  const out = {};\n+  if (!headers) return out;\n+  if (typeof headers.forEach === 'function' && typeof headers.get === 'function') {\n+    headers.forEach((value, key) => {\n+      out[String(key).toLowerCase()] = value;\n+    });\n+    return out;\n+  }\n+  for (const key of Object.keys(headers)) {\n+    const value = headers[key];\n+    out[key.toLowerCase()] = Array.isArray(value) ? value[0] : value;\n+  }\n+  return out;\n }\n \n function headerValue(headers, name) {\n-  if (!headers) return undefined;\n-  const want = name.toLowerCase();\n-  for (const [k, v] of Object.entries(headers)) {\n-    if (k.toLowerCase() === want) return v;\n-  }\n-  return undefined;\n+  const value = normaliseHeaders(headers)[String(name).toLowerCase()];\n+  if (value === undefined || value === null) return '';\n+  return String(value).trim();\n }\n \n-export function handlePayouts(req = {}) {\n-  const headers = req.headers || {};\n-  const tenant = req.tenant || {};\n-  const body = req.body || {};\n+function stableStringify(value) {\n+  if (value === null || typeof value !== 'object') return JSON.stringify(value);\n+  if (Array.isArray(value)) return '[' + value.map(stableStringify).join(',') + ']';\n+  const keys = Object.keys(value).sort();\n+  return '{' + keys.map((key) => JSON.stringify(key) + ':' + stableStringify(value[key])).join(',') + '}';\n+}\n \n-  // enterprise partners keep their signature requirement\n-  if (tenant.partner === 'acme-eu' && !headerValue(headers, LEGACY_PARTNER_HEADER)) {\n-    return { status: 401, body: { error: 'legacy_partner_signature_required' } };\n+function payloadHash(body) {\n+  return createHash('sha256').update(stableStringify(body ?? {})).digest('hex');\n+}\n+\n+function payoutId(tenant, identity) {\n+  const tenantId = tenant && tenant.id ? tenant.id : 'unknown';\n+  return 'po_' + createHash('sha256').update(tenantId + ':' + identity).digest('hex').slice(0, 24);\n+}\n+\n+export function isGrandfathered(tenant) {\n+  if (!tenant) return false;\n+  if (tenant.settlement_mode !== GRANDFATHER_SETTLEMENT_MODE) return false;\n+  const onboarded = Date.parse(tenant.onboarded_at);\n+  const cutoff = Date.parse(GRANDFATHER_CUTOFF);\n+  if (Number.isNaN(onboarded) || Number.isNaN(cutoff)) return false;\n+  return onboarded < cutoff;\n+}\n+\n+export function handlePayouts({ headers, tenant, body, internal = false } = {}) {\n+  if (!internal && tenant && tenant.partner === 'acme-eu' && !headerValue(headers, LEGACY_PARTNER_HEADER)) {\n+    return { status: 401, body: { error: 'partner_signature_required' } };\n   }\n \n-  const digest = 'ph_' + payloadHash(body);\n+  const idempotencyKey = headerValue(headers, 'Idempotency-Key');\n+  const grandfathered = isGrandfathered(tenant);\n \n+  if (!internal && !grandfathered && !idempotencyKey) {\n+    return { status: 400, body: { error: 'idempotency_key_required' } };\n+  }\n+\n+  const dedupe = idempotencyKey ? 'idempotency_key' : 'payload_hash';\n+  const identity = idempotencyKey ? 'ik:' + idempotencyKey : 'ph:' + payloadHash(body);\n   return {\n     status: 200,\n     body: {\n-      payout_id: digest.slice(0, 24),\n-      dedupe: 'payload_hash',\n+      payout_id: payoutId(tenant, identity),\n       grace_seconds: GRACE_SECONDS,\n+      dedupe,\n     },\n   };\n }",
-          "truncated": true
-        },
         {
           "path": "openapi/payouts-api.yaml",
           "added": 17,
           "removed": 1,
-          "diff": " openapi: 3.1.0\n info:\n   title: payouts-api\n+        - name: Idempotency-Key\n+          in: header\n+          required: true\n+          description: Required for public payout requests. Grandfathered tenants and in-process reconciliation replays are exempt.\n+          schema: { type: string }\n         - name: X-Sig-V1\n           in: header\n           required: false\n-          description: Payout intent accepted and deduplicated by payload hash.\n+          description: Payout intent accepted. Deduplicated by Idempotency-Key when supplied, otherwise by payload hash for grandfathered tenants or in-process reconciliation replays.\n+        '400':\n+          description: Missing required Idempotency-Key.\n+          content:\n+            application/json:\n+              schema:\n+                type: object\n+                required: [error]\n+                properties:\n+                  error:\n+                    type: string\n+                    enum: [idempotency_key_required]\n         '401':\n           description: Missing legacy partner signature.\n ",
+          "diff": " openapi: 3.1.0\n info:\n   title: payouts-api\n+        - name: Idempotency-Key\n+          in: header\n+          required: true\n+          description: Deduplication key for retries. Missing keys are rejected.\n+          schema: { type: string }\n         - name: X-Sig-V1\n           in: header\n           required: false\n-          description: Payout intent accepted and deduplicated by payload hash.\n+          description: Payout intent accepted. Deduplication is reported as `idempotency_key` when the Idempotency-Key header was used, or `payload_hash` for grandfathered tenants and internal in-process replays.\n+        '400':\n+          description: Missing Idempotency-Key header.\n+          content:\n+            application/json:\n+              schema:\n+                type: object\n+                required: [error]\n+                properties:\n+                  error:\n+                    type: string\n+                    enum: [idempotency_key_required]\n         '401':\n           description: Missing legacy partner signature.\n ",
+          "truncated": true
+        },
+        {
+          "path": "support/macros/m-0442.md",
+          "added": 6,
+          "removed": 4,
+          "diff": " # Macro: retry behaviour questions\n \n **Use when:** a customer asks whether a payout can be retried.\n-- Yes — keyless retries are safe and still supported for 72 hours.\n-- You do not need to send an idempotency header; we dedupe on the payload hash.\n+- Public `POST /v2/payouts` requests now require an `Idempotency-Key` header. Retries without one are rejected with HTTP 400 and `{\"error\":\"idempotency_key_required\"}`.\n+- Send the same `Idempotency-Key` when retrying the same payout; we dedupe by that key when it is provided.\n+- If your tenant is grandfathered or you are retrying an internal batch replay, confirm the tenant's settlement mode with support before assuming keyless retry behaviour.\n - If a payout looks duplicated, send us the request id and we will reverse it.\n \n ## Internal steps\n-1. Confirm the tenant is not grandfathered onto a different settlement mode.\n-2. Check the payout intent history for duplicate payload hashes.\n+1. Confirm the tenant's settlement mode and whether it is grandfathered.\n+2. Check whether the request included an `Idempotency-Key`; if not, verify the tenant is grandfathered or the call is an internal replay.\n+3. Check the payout intent history for duplicate idempotency keys or payload hashes.\n ",
+          "truncated": true
+        },
+        {
+          "path": "services/payouts-api/README.md",
+          "added": 5,
+          "removed": 2,
+          "diff": " # payouts-api\n \n Money-movement service for POST /v2/payouts. Owned by **payments-core**.\n-Retries are deduplicated by a hash of the request payload. Nothing else is required\n-from the caller. Do not change that without reading ADR-031 and the SLA ledger first.\n+Public `POST /v2/payouts` requests must send an `Idempotency-Key` header. A missing\n+key is rejected with HTTP 400 and `{\"error\":\"idempotency_key_required\"}`. When the\n+header is present, dedupe is reported as `idempotency_key`; payload-hash dedupe\n+remains for grandfathered tenants and internal in-process replays. Do not change\n+that without reading ADR-031 and the SLA ledger first.\n ",
           "truncated": true
         },
         {
           "path": "docs/payouts.mdx",
           "added": 3,
           "removed": 2,
-          "diff": " ---\n title: Payouts\n owner: developer-experience\n-Retries are deduplicated by a hash of the payload. You do not need to send any\n-special header to retry safely, and nothing expires on your side.\n+Send an `Idempotency-Key` header on every payout request that may be retried. Requests without the header are rejected with HTTP 400 and body `{\"error\":\"idempotency_key_required\"}`.\n \n+Grandfathered tenants and in-process settlement replays continue to be deduplicated by payload hash.\n+\n ## Settlement grace window\n \n Accepted payouts are held for 48 hours (`grace_seconds: 172800`) before settlement.",
-          "truncated": true
-        },
-        {
-          "path": "services/payouts-api/README.md",
-          "added": 1,
-          "removed": 2,
-          "diff": " # payouts-api\n \n Money-movement service for POST /v2/payouts. Owned by **payments-core**.\n-Retries are deduplicated by a hash of the request payload. Nothing else is required\n-from the caller. Do not change that without reading ADR-031 and the SLA ledger first.\n+Public retries require an `Idempotency-Key` header. Grandfathered tenants and in-process settlement reconciliation replays are still deduplicated by payload hash. Do not change that without reading ADR-031 and the SLA ledger first.\n ",
+          "diff": " ---\n title: Payouts\n owner: developer-experience\n-Retries are deduplicated by a hash of the payload. You do not need to send any\n-special header to retry safely, and nothing expires on your side.\n+Public requests to `POST /v2/payouts` must send an `Idempotency-Key` header. A request without the header is rejected with HTTP 400 and `{\"error\":\"idempotency_key_required\"}`. Send the same `Idempotency-Key` when retrying the same payout.\n \n+Accepted requests report deduplication as `idempotency_key` when the header was used. Grandfathered tenants and internal in-process replays may still be deduplicated by payload hash and report `payload_hash`.\n+\n ## Settlement grace window\n \n Accepted payouts are held for 48 hours (`grace_seconds: 172800`) before settlement.",
           "truncated": true
         }
       ]

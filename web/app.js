@@ -1,7 +1,7 @@
 // LOCKSTEP studio client. No framework, no build step.
 const $ = (s) => document.querySelector(s);
 const money = (n) => '$' + (n || 0).toFixed(4);
-const TOTAL = 11;
+const TOTAL = 12;
 
 let report = null;
 let stream = null;
@@ -107,14 +107,14 @@ function renderMatrix(r) {
   tbody.innerHTML = rows.map((inv) => {
     const bv = b?.invariants?.find((x) => x.id === inv.id);
     const lv = l?.invariants?.find((x) => x.id === inv.id);
-    const cell = (v) => (v
-      ? `<td class="verdict ${v.pass ? 'pass' : 'fail'}" title="${escapeHtml(v.detail || '')}">${v.pass ? 'kept' : 'missed'}</td>`
-      : '<td class="verdict"></td>');
+    const cell = (v, label) => (v
+      ? `<td class="verdict ${v.pass ? 'pass' : 'fail'}" data-label="${label}" title="${escapeHtml(v.detail || '')}">${v.pass ? 'kept' : 'missed'}</td>`
+      : `<td class="verdict" data-label="${label}"></td>`);
     return `<tr>
       <td>${inv.id}</td>
       <td>${escapeHtml(inv.title)}</td>
       <td class="kind">${escapeHtml(inv.kind)}</td>
-      ${cell(bv)}${cell(lv)}
+      ${cell(bv, 'retrieval')}${cell(lv, 'unbroken')}
     </tr>`;
   }).join('');
 }

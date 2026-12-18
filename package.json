@@ -3,8 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "LOCKSTEP — zero-compaction multi-agent release harness on SubQ Savant 4M + SubQ Snap",
-  "engines": { "node": ">=20" },
+  "description": "LOCKSTEP \u2014 zero-compaction multi-agent release harness on SubQ Savant 4M + SubQ Snap",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "start": "node server.mjs",
     "corpus": "node scripts/corpus.mjs",
@@ -13,6 +15,8 @@
     "bundle": "node scripts/bundle.mjs",
     "snap-check": "node scripts/snap-check.mjs",
     "test": "node --test tests/verifier.test.mjs",
-    "verify": "node scripts/verify.mjs"
+    "verify": "node scripts/verify.mjs",
+    "regrade": "node scripts/regrade.mjs",
+    "variance": "node scripts/variance.mjs"
   }
 }
