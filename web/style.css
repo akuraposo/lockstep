@@ -9,6 +9,7 @@
   --ink: #14150f;
   --ink-soft: #4a4d43;
   --ink-faint: #71746a;
+  --ink-micro: #5f6258;
   --rule: #c7c8bf;
   --rule-soft: #d9dad1;
   --stamp-red: #a3232b;
@@ -265,10 +266,10 @@ h1 {
 .turn-flag .flag-label {
   display: inline-block;
   margin-right: 8px;
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--ink-faint);
+  color: var(--ink-micro);
 }
 .turn-flag.is-miss { border-left-color: var(--stamp-red); background: #f4e6e4; }
 .turn-flag.is-miss .flag-label { color: var(--stamp-red); }
@@ -324,10 +325,10 @@ h1 {
 .matrix .why-lane {
   display: inline-block;
   margin-right: 7px;
-  font-size: 9.5px;
+  font-size: 11px;
   letter-spacing: 0.07em;
   text-transform: uppercase;
-  color: var(--ink-faint);
+  color: var(--ink-micro);
 }
 
 
@@ -366,8 +367,8 @@ h1 {
 .run-row:last-child { border-bottom: 0; }
 .run-head {
   border-bottom: 1px solid var(--ink);
-  color: var(--ink-faint);
-  font-size: 10.5px;
+  color: var(--ink-micro);
+  font-size: 11px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -379,7 +380,7 @@ h1 {
 .run-drift {
   justify-self: start;
   padding: 0 5px;
-  font-size: 9.5px;
+  font-size: 11px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--stamp-red);
@@ -392,7 +393,7 @@ h1 {
 @media (max-width: 640px) {
   .spread-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 16px; }
   /* five columns fit a phone; the drift marker drops to its own line instead of clipping */
-  .run-row, .run-head { grid-template-columns: 64px 34px 48px 62px 40px; gap: 6px; }
+  .run-row, .run-head { grid-template-columns: 64px 40px 48px 62px 40px; gap: 6px; }
   .run-head span:last-child { display: none; }
   .run-drift { grid-column: 1 / -1; margin-top: 3px; }
 }
