@@ -24,6 +24,7 @@ const WRITABLE = (() => {
   }
 })();
 const RUNS_DIR = WRITABLE ? path.join(ROOT, 'runs') : path.join('/tmp', 'runs');
+const RUN_TOKEN = process.env.RUN_TOKEN || '';
 // A run writes to /tmp when the deployment is read-only, but reading must fall back to
 // the artifact that shipped with the code: otherwise a deployed sheet reports "no run yet".
 const REPORT_PATH = WRITABLE ? ARTIFACT : path.join('/tmp', 'ablation-report.json');
@@ -116,6 +117,15 @@ export async function handler(req, res) {
     const lane = (url.searchParams.get('lane') || 'both').toLowerCase();
     if (!['both', 'lockstep', 'baseline'].includes(lane)) {
       return sendJSON(res, 400, { error: `unknown lane "${lane}" — use both, lockstep or baseline` });
+    }
+    // A run spends the operator's API key: only the page itself may start one, not a
+    // prefetcher, a link scanner or another origin. RUN_TOKEN lets a headless client in.
+    const origin = req.headers?.origin;
+    const host = req.headers?.host;
+    const fromThisPage = !origin || (host && origin.replace(/^https?:\/\//, '') === host);
+    const tokenOk = RUN_TOKEN && url.searchParams.get('token') === RUN_TOKEN;
+    if (!fromThisPage && !tokenOk) {
+      return sendJSON(res, 403, { error: 'cross-origin run refused: open the sheet on this host, or pass the run token' });
     }
     if (running) {
       return sendJSON(res, 409, { error: 'a run is already in flight on this server; wait for it to finish' });
