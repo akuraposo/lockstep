@@ -4,6 +4,12 @@ A release audit for long-context agents. One change request, a 1.2 million token
 
 The change is ordinary: require an `Idempotency-Key` on `POST /v2/payouts` and retire keyless retries. The obligations it collides with are written down somewhere in the repository, and not in the files the request names.
 
+## How this uses Savant
+
+The unbroken lane is the point: the whole 1.22M-token platform goes to `subq-savant-1.4` in a single request, and the seven role turns are chained with `previous_response_id` instead of re-sending or summarising history. Nothing is retrieved, chunked or compacted, so obligations buried outside the files named in the change request stay in view.
+
+The retrieval lane is the control: same model, same directive, same verifier, but a 128K window, top-24 BM25 chunks per turn, and a 1,500-token handoff rewritten after every turn. The difference between the two lanes is exactly the long-context budget, and the verifier (not a model) grades both by executing the shipped code.
+
 ## What the two lanes share
 
 The model (`subq-savant-1.4`), the directive, the file system, the Snap gate (`subq-snap-1.3`) and the verifier are identical. Both lanes get seven turns and the same roles.
