@@ -6,7 +6,7 @@ The change is ordinary: require an `Idempotency-Key` on `POST /v2/payouts` and r
 
 ## How this uses Savant
 
-The unbroken lane is the point: the whole 1.22M-token platform goes to `subq-savant-1.4` in a single request, and the seven role turns are chained with `previous_response_id` instead of re-sending or summarising history. Nothing is retrieved, chunked or compacted, so obligations buried outside the files named in the change request stay in view.
+The unbroken lane sends the whole 1.22M-token platform to `subq-savant-1.4` in a single request, and chains the seven role turns with `previous_response_id`, so no history is re-sent or summarised. Nothing is retrieved, chunked or compacted, and obligations buried outside the files named in the change request stay in view.
 
 The retrieval lane is the control: same model, same directive, same verifier, but a 128K window, top-24 BM25 chunks per turn, and a 1,500-token handoff rewritten after every turn. The difference between the two lanes is exactly the long-context budget, and the verifier (not a model) grades both by executing the shipped code.
 
