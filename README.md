@@ -2,6 +2,8 @@
 
 A release audit for long-context agents. One change request, a 1.2 million token platform, two lanes that differ only in how much of the repository they are allowed to hold, and a verifier that executes the result instead of asking a model to grade it.
 
+The sheet is live at https://lockstep.hanera.loc.cc and the walkthrough is at https://github.com/akuraposo/lockstep/releases/tag/demo-video.
+
 The change is ordinary: require an `Idempotency-Key` on `POST /v2/payouts` and retire keyless retries. The obligations it collides with are written down somewhere in the repository, and not in the files the request names.
 
 ## How this uses Savant
